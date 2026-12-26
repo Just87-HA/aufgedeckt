@@ -30,6 +30,17 @@ os.makedirs("bilder", exist_ok=True)
 liste, fehler = [], []
 for rubrik, eintraege in auswahl.items():
     for name, datei in eintraege:
+        if datei.startswith("wiki:"):  # Hauptbild des deutschen Wikipedia-Artikels
+            try:
+                seite = get("https://de.wikipedia.org/w/api.php", params={
+                    "action": "query", "format": "json", "formatversion": 2, "prop": "pageimages",
+                    "piprop": "name", "pilicense": "free", "redirects": 1,
+                    "titles": datei[5:]}).json()["query"]["pages"][0]
+                datei = seite["pageimage"]
+                time.sleep(1)
+            except Exception as ex:
+                fehler.append(f"{rubrik}: {name} ({datei}): {ex!r}")
+                continue
         quelle = "https://commons.wikimedia.org/wiki/File:" + urllib.parse.quote(datei)
         ziel = "bilder/" + hashlib.sha1(datei.encode()).hexdigest()[:12] + ".jpg"
         e = alt.get(quelle)
