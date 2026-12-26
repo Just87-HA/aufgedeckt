@@ -176,8 +176,8 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
   <div id="lSetup" hidden style="display:flex;flex-direction:column;gap:14px">
     <label class="feld">Name für Team 1<input id="n0" maxlength="18" placeholder="Team 1"></label>
     <label class="feld">Name für Team 2<input id="n1" maxlength="18" placeholder="Team 2"></label>
-    <div class="sub">Rubriken</div><div class="g2" id="rubriken"></div>
-    <div class="sub">Anzahl Bilder</div><div class="g3" id="anzahl"></div>
+    <div class="sub">Rubriken</div><button id="bZufall">Zufall – 1 Bild aus jeder Rubrik</button><div class="g2" id="rubriken"></div>
+    <div class="sub" id="anzahlTitel">Anzahl Bilder</div><div class="g3" id="anzahl"></div>
     <button class="gold" id="bStart" style="min-height:64px;font-size:22px">Spiel starten</button>
   </div>
 
@@ -287,12 +287,16 @@ function tv(){
     const g=lsGet("ad_gesehen",[]);if(!g.includes(b.f)){g.push(b.f);lsSet("ad_gesehen",g)}
   }
   function start(cfg){
-    const wahl=BILDER.filter(b=>cfg.rubriken.includes(b.k));
+    const wahl=cfg.zufall?BILDER:BILDER.filter(b=>cfg.rubriken.includes(b.k));
     if(!wahl.length)return;
     let gesehen=lsGet("ad_gesehen",[]);
     let frisch=wahl.filter(b=>!gesehen.includes(b.f));
-    if(frisch.length<cfg.anzahl){lsSet("ad_gesehen",gesehen.filter(f=>!wahl.some(b=>b.f===f)));frisch=wahl}
-    S.runde=mische(frisch).slice(0,cfg.anzahl);S.i=0;S.stand=[0,0];
+    if(!cfg.zufall&&frisch.length<cfg.anzahl){lsSet("ad_gesehen",gesehen.filter(f=>!wahl.some(b=>b.f===f)));frisch=wahl}
+    if(cfg.zufall){
+      // je Rubrik ein Bild, möglichst eines, das noch nicht dran war
+      S.runde=mische([...new Set(BILDER.map(b=>b.k))].map(k=>{const alle=BILDER.filter(b=>b.k===k),neu=alle.filter(b=>!gesehen.includes(b.f));return mische(neu.length?neu:alle)[0]}));
+    }else S.runde=mische(frisch).slice(0,cfg.anzahl);
+    S.i=0;S.stand=[0,0];
     S.namen=[0,1].map(i=>(cfg.namen[i]||"").trim().slice(0,18)||"Team "+(i+1));
     S.phase="intro";ton();intro();
     clearTimeout(introTimer);introTimer=setTimeout(erstes,7000);
@@ -451,11 +455,13 @@ function leitung(){
     const r=Z.rubriken,alle=Object.keys(r);
     if(!cfg.rubriken||!cfg.rubriken.some(k=>r[k]))cfg.rubriken=alle.slice();
     $("rubriken").innerHTML="";
-    for(const k of alle){const b=document.createElement("button");b.textContent=k+" ("+r[k]+")";b.className=cfg.rubriken.includes(k)?"on":"";
-      b.onclick=()=>{cfg.rubriken=cfg.rubriken.includes(k)?cfg.rubriken.filter(x=>x!==k):[...cfg.rubriken,k];setup()};$("rubriken").append(b)}
+    for(const k of alle){const b=document.createElement("button");b.textContent=k+" ("+r[k]+")";b.className=!cfg.zufall&&cfg.rubriken.includes(k)?"on":"";
+      b.onclick=()=>{if(cfg.zufall){cfg.zufall=false;cfg.rubriken=[k]}else cfg.rubriken=cfg.rubriken.includes(k)?cfg.rubriken.filter(x=>x!==k):[...cfg.rubriken,k];setup()};$("rubriken").append(b)}
     $("anzahl").innerHTML="";
     for(const n of [6,10,16]){const b=document.createElement("button");b.textContent=n;b.className=cfg.anzahl===n?"on":"";b.onclick=()=>{cfg.anzahl=n;setup()};$("anzahl").append(b)}
-    $("bStart").disabled=!cfg.rubriken.some(k=>r[k]);
+    $("bZufall").className=cfg.zufall?"on":"";$("bZufall").onclick=()=>{cfg.zufall=!cfg.zufall;setup()};
+    $("anzahlTitel").hidden=$("anzahl").hidden=!!cfg.zufall;
+    $("bStart").disabled=!cfg.zufall&&!cfg.rubriken.some(k=>r[k]);
   }
   $("bStart").onclick=()=>{cfg.namen=[$("n0").value,$("n1").value];lsSet("ad_cfg",cfg);send("start",{cfg})};
 
