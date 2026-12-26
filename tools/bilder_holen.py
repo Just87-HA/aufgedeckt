@@ -30,12 +30,14 @@ os.makedirs("bilder", exist_ok=True)
 liste, fehler = [], []
 for rubrik, eintraege in auswahl.items():
     for name, datei in eintraege:
-        if datei.startswith("wiki:"):  # Hauptbild des deutschen Wikipedia-Artikels
+        if datei.startswith(("wiki:", "wiki-en:")):  # Hauptbild des Wikipedia-Artikels
+            praefix, titel = datei.split(":", 1)
+            sprache = "en" if praefix == "wiki-en" else "de"
             try:
-                seite = get("https://de.wikipedia.org/w/api.php", params={
+                seite = get(f"https://{sprache}.wikipedia.org/w/api.php", params={
                     "action": "query", "format": "json", "formatversion": 2, "prop": "pageimages",
                     "piprop": "name", "pilicense": "free", "redirects": 1,
-                    "titles": datei[5:]}).json()["query"]["pages"][0]
+                    "titles": titel}).json()["query"]["pages"][0]
                 datei = seite["pageimage"]
                 time.sleep(1)
             except Exception as ex:
