@@ -63,6 +63,10 @@ for rubrik, eintraege in auswahl.items():
             fehler.append(f"{rubrik}: {name} ({datei}): {ex}")
         time.sleep(1)
 
+if not fehler:  # nicht mehr verwendete Bilder entfernen
+    for f in os.listdir("bilder"):
+        if "bilder/" + f not in {e["f"] for e in liste}:
+            os.remove("bilder/" + f)
 json.dump(liste, open("bilder.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 open("tools/fehler.txt", "w", encoding="utf-8").write("\n".join(fehler) + ("\n" if fehler else ""))
 print(len(liste), "Bilder,", len(fehler), "Fehler")
