@@ -185,7 +185,7 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
 
   <div id="lSpiel" hidden style="display:flex;flex-direction:column;gap:12px">
     <div class="karte"><div class="sub" id="lInfo"></div><div style="font-size:30px;font-weight:800" id="lName"></div></div>
-    <div class="g2"><button data-modus="selbst">Selbst aufdecken</button><button data-modus="countdown">Countdown 30 s</button></div>
+    <div class="g2"><button data-modus="countdown">Automatisch 30 s</button><button data-modus="selbst">Selbst aufdecken</button></div>
     <div class="g3"><button data-art="kacheln">Kacheln</button><button data-art="unscharf">Unscharf</button><button data-art="zoom">Zoom</button></div>
     <div id="raster"></div>
     <button class="gross" id="bHaupt"></button>
@@ -222,8 +222,8 @@ function tv(){
   const conns=new Set();
   let code=lsGet("ad_code",""),peer=null,fehlversuche=0;
   if(!/^\d{4}$/.test(code))code=String(1000+Math.floor(Math.random()*9000));
-  const S={phase:"warte",namen:["Team 1","Team 2"],stand:[0,0],runde:[],i:0,modus:"selbst",art:"kacheln",offen:[],stufe:0,zeit:0,laeuft:false,geloest:false,sieger:null,bereit:false};
-  let ctx=null,ticker=null,t0=0,introTimer=0,reihenfolge=[],fokus=[.5,.5];
+  const S={phase:"warte",namen:["Team 1","Team 2"],stand:[0,0],runde:[],i:0,modus:"countdown",art:"kacheln",offen:[],stufe:0,zeit:0,laeuft:false,geloest:false,sieger:null,bereit:false};
+  let ctx=null,ticker=null,t0=0,introTimer=0,autoTimer=0,reihenfolge=[],fokus=[.5,.5];
 
   const stage=$("stage");
   const passen=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform="translate(-50%,-50%) scale("+s+")"};
@@ -280,12 +280,19 @@ function tv(){
     const [sp,ze]=raster(),k=$("kacheln");
     k.style.gridTemplateColumns="repeat("+sp+",1fr)";k.style.gridTemplateRows="repeat("+ze+",1fr)";
     k.innerHTML=Array.from({length:24},(_,i)=>"<div>"+(i+1)+"</div>").join("");
-    const fertig=()=>{if(bild()!==b)return;S.bereit=true;$("fenster").style.visibility="";$("hinten").style.visibility="";zeige()};
+    const fertig=()=>{if(bild()!==b)return;S.bereit=true;$("fenster").style.visibility="";$("hinten").style.visibility="";zeige();autoStart()};
     f.onload=fertig;
     f.onerror=()=>{if(bild()!==b)return;S.runde.splice(S.i,1);if(S.i>=S.runde.length)ende();else ladeBild();zeige()};
     f.removeAttribute("src");f.src=b.f;$("hinten").src=b.f;
     const g=lsGet("ad_gesehen",[]);if(!g.includes(b.f)){g.push(b.f);lsSet("ad_gesehen",g)}
   }
+  // Automatik: kurz nach dem Erscheinen des Bildes läuft die Zeit von selbst los
+  function autoStart(){
+    clearTimeout(autoTimer);const b=bild();
+    autoTimer=setTimeout(()=>{if(S.phase==="bild"&&bild()===b&&S.bereit&&S.modus==="countdown"&&!S.laeuft&&!S.zeit&&!S.geloest){cmd({c:"countdown"});zeige()}},1500);
+  }
+  // Modus und Art sind nur am Anfang eines Bildes wählbar
+  const wahlOffen=()=>!S.geloest&&S.zeit<=6&&!S.offen.length&&!S.stufe;
   function start(cfg){
     const wahl=cfg.zufall?BILDER:BILDER.filter(b=>cfg.rubriken.includes(b.k));
     if(!wahl.length)return;
@@ -315,8 +322,8 @@ function tv(){
     if(S.phase==="intro"){if(m.c==="weiter")erstes();return}
     if(S.phase!=="bild")return;
     if(m.c==="modus"||m.c==="art"){
-      if(S.geloest||S.laeuft||S.zeit||S.offen.length||S.stufe)return;
-      if(m.c==="modus"&&["selbst","countdown"].includes(m.v))S.modus=m.v;
+      if(!wahlOffen())return;
+      if(m.c==="modus"&&["selbst","countdown"].includes(m.v)&&m.v!==S.modus){S.modus=m.v;stoppUhr();S.zeit=0;if(S.bereit)autoStart()}
       if(m.c==="art"&&["kacheln","unscharf","zoom"].includes(m.v))S.art=m.v;
       return}
     if(m.c==="weiter"){if(m.i!==S.i)return;S.i++;if(S.i>=S.runde.length)ende();else ladeBild();return}
@@ -386,7 +393,7 @@ function tv(){
     const b=bild(),m={t:"zustand",phase:S.phase,namen:S.namen,stand:S.stand,rubriken:{}};
     for(const x of BILDER)m.rubriken[x.k]=(m.rubriken[x.k]||0)+1;
     if(S.phase==="bild"&&b){const [sp]=raster();
-      Object.assign(m,{i:S.i,n:S.runde.length,name:b.n,rubrik:b.k,modus:S.modus,art:S.art,offen:S.offen,spalten:sp,punkte:punkte(),sek:Math.ceil(30-S.zeit),laeuft:S.laeuft,zeit0:S.zeit===0,unberuehrt:!S.laeuft&&!S.zeit&&!S.offen.length&&!S.stufe,stufe:S.stufe,geloest:S.geloest,gewertet:!!S.sieger,bereit:S.bereit})}
+      Object.assign(m,{i:S.i,n:S.runde.length,name:b.n,rubrik:b.k,modus:S.modus,art:S.art,offen:S.offen,spalten:sp,punkte:punkte(),sek:Math.ceil(30-S.zeit),laeuft:S.laeuft,zeit0:S.zeit===0,wahlOffen:wahlOffen(),stufe:S.stufe,geloest:S.geloest,gewertet:!!S.sieger,bereit:S.bereit})}
     return m;
   }
   function sende(an){
@@ -478,8 +485,8 @@ function leitung(){
     if(P!=="bild")return;
     $("lInfo").textContent="Lösung (nur du siehst sie) · Bild "+(Z.i+1)+" von "+Z.n+" · "+Z.rubrik;
     $("lName").textContent=Z.name;
-    document.querySelectorAll("[data-modus]").forEach(b=>{b.className=b.dataset.modus===Z.modus?"on":"";b.disabled=!Z.unberuehrt||Z.geloest});
-    document.querySelectorAll("[data-art]").forEach(b=>{b.className=b.dataset.art===Z.art?"on":"";b.disabled=!Z.unberuehrt||Z.geloest});
+    document.querySelectorAll("[data-modus]").forEach(b=>{b.className=b.dataset.modus===Z.modus?"on":"";b.disabled=!Z.wahlOffen});
+    document.querySelectorAll("[data-art]").forEach(b=>{b.className=b.dataset.art===Z.art?"on":"";b.disabled=!Z.wahlOffen});
     const r=$("raster"),mitRaster=Z.modus==="selbst"&&Z.art==="kacheln"&&!Z.geloest;
     r.hidden=!mitRaster;
     if(mitRaster){
@@ -488,7 +495,7 @@ function leitung(){
       [...r.children].forEach((b,n)=>b.className=Z.offen.includes(n)?"offen":"");
     }
     const h=$("bHaupt");h.hidden=Z.geloest;
-    if(Z.modus==="countdown"){h.textContent=Z.laeuft?"Stopp – geraten!":Z.sek<=0?"Zeit abgelaufen":Z.zeit0?"Countdown starten":"Weiter ("+Z.sek+" s)";h.disabled=!Z.bereit||Z.sek<=0}
+    if(Z.modus==="countdown"){h.textContent=Z.laeuft?"Erraten!":Z.sek<=0?"Zeit abgelaufen":Z.zeit0?"Startet gleich …":"Falsch – weiter aufdecken ("+Z.sek+" s)";h.disabled=!Z.bereit||Z.sek<=0}
     else{h.textContent=Z.art==="kacheln"?"Zufällige Kachel":Z.art==="unscharf"?"Schärfer stellen":"Weiter rauszoomen";h.disabled=!Z.bereit||(Z.art==="kacheln"?Z.offen.length>=24:Z.stufe>=10)}
     h.onclick=()=>send(Z.modus==="countdown"?"countdown":"mehr");
     $("lPunkte").textContent=Z.geloest?"Aufgelöst":"Aktuell "+Z.punkte+" Punkte"+(Z.modus==="countdown"?" · "+Z.sek+" s":"");
