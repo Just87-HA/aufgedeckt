@@ -1,1 +1,0 @@
-Musikinstrumente: Banjo (wiki-en:Banjo): KeyError('pageimage')

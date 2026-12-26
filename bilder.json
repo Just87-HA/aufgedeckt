@@ -2022,12 +2022,12 @@
 {
 "k": "Musikinstrumente",
 "n": "Schlagzeug",
-"f": "bilder/0b84f9888956.jpg",
-"w": 1156,
+"f": "bilder/1b20bdc13280.jpg",
+"w": 1221,
 "h": 1100,
-"u": "Syed Wamiq Ahmed Hashmi re-draw SVG FOX 52",
-"l": "CC BY-SA 3.0",
-"quelle": "https://commons.wikimedia.org/wiki/File:Drums_schematic.svg"
+"u": "marktristan at Flickr",
+"l": "CC BY-SA 2.0",
+"quelle": "https://commons.wikimedia.org/wiki/File:Ludwig_Super_Classic_vintage_drum_kit.jpg"
 },
 {
 "k": "Musikinstrumente",
@@ -2052,12 +2052,12 @@
 {
 "k": "Musikinstrumente",
 "n": "Harfe",
-"f": "bilder/faadf388f76d.jpg",
-"w": 1400,
-"h": 1073,
-"u": "No machine-readable author provided. Mets501 assumed (based on copyright claims).",
-"l": "CC BY-SA 3.0",
-"quelle": "https://commons.wikimedia.org/wiki/File:Range_harp.svg"
+"f": "bilder/9793e72ebe0c.jpg",
+"w": 755,
+"h": 1100,
+"u": "Creator:Lyon & Healy",
+"l": "CC0",
+"quelle": "https://commons.wikimedia.org/wiki/File:Pedal_Harp_MET_DT698.jpg"
 },
 {
 "k": "Musikinstrumente",
@@ -2138,6 +2138,16 @@
 "u": "Paebi",
 "l": "CC BY-SA 3.0",
 "quelle": "https://commons.wikimedia.org/wiki/File:Vals06.JPG"
+},
+{
+"k": "Musikinstrumente",
+"n": "Banjo",
+"f": "bilder/4f93a21feb27.jpg",
+"w": 825,
+"h": 1100,
+"u": "Tyler Neff from Reno, usa",
+"l": "CC BY 2.0",
+"quelle": "https://commons.wikimedia.org/wiki/File:Fender_5-string_Banjo.jpg"
 },
 {
 "k": "Musikinstrumente",
