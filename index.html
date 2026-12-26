@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14183a">
+<title>Aufgedeckt!</title>
+<style>
+@font-face{font-family:M9;src:url(fonts/montserrat900.woff2) format("woff2");font-weight:900;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 38%,#2f3a86 0%,#14183a 48%,#05060f 100%) fixed;color:#fff;font-family:system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer;color:#fff;border-radius:12px;border:2px solid #7f89d6;background:transparent;font-size:16px;min-height:48px;padding:6px 14px;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+.gold,button.on{border:0;background:linear-gradient(180deg,#ffe680,#ffc21a);box-shadow:0 4px 0 #8a5f00;color:#14183a;font-weight:700}
+a{color:#ffd23f}
+.titel{display:grid;justify-items:center;text-align:center;margin:0;font-family:M9,system-ui,sans-serif;font-weight:900;line-height:1.2}
+.titel span{grid-area:1/1}
+.titel span:first-child{color:#c89200;text-shadow:0 1px 0 #b07d00,0 2px 0 #b07d00,0 3px 0 #b07d00,0 4px 0 #6e4700,0 5px 0 #6e4700,0 6px 0 #6e4700,0 7px 0 #6e4700,0 12px 12px rgba(0,0,0,.7)}
+.titel span:last-child{position:relative;color:transparent;background:linear-gradient(180deg,#fffbe0 0%,#ffe566 28%,#d99a00 50%,#fff0a0 58%,#ffc815 76%,#a86f00 100%);-webkit-background-clip:text;background-clip:text}
+
+/* Start */
+#start{max-width:460px;margin:0 auto;padding:48px 20px;display:flex;flex-direction:column;gap:20px;text-align:center}
+#start .titel{font-size:44px}
+#start button{min-height:72px;font-size:22px}
+
+/* Fernseher */
+#tv{position:fixed;inset:0;overflow:hidden;background:#05060f}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#2f3a86 0%,#14183a 48%,#05060f 100%)}
+.scr{position:absolute;inset:0}
+.floor{position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(180deg,rgba(130,150,255,.4),#04050c);border-top:3px solid #cfd6ff;box-shadow:0 -8px 30px rgba(130,160,255,.6)}
+.beam{position:absolute;top:-30px;width:260px;height:700px;transform-origin:top center;filter:blur(8px);mix-blend-mode:screen;pointer-events:none}
+.beam::before{content:"";display:block;width:100%;height:100%;background:linear-gradient(180deg,rgba(var(--c),.5),rgba(var(--c),0));clip-path:polygon(46% 0,54% 0,100% 100%,0 100%)}
+#sBild .beam{animation:beam 4s ease-in-out infinite alternate}
+@keyframes beam{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+.kopf{position:absolute;left:0;right:0;top:20px;text-align:center}
+.kopf small{display:block;font-size:18px;color:#c6cbf0}
+.kopf h1{margin:4px 0 0;font-family:M9,system-ui,sans-serif;font-size:50px;text-shadow:0 4px 12px rgba(0,0,0,.7)}
+.team{position:absolute;top:150px;width:171px;background:rgba(10,14,44,.75);box-shadow:0 8px 20px rgba(0,0,0,.45);border-radius:16px;padding:12px;text-align:center;border:2px solid;overflow-wrap:anywhere}
+.team span{display:block;font-size:20px}.team b{display:block;font-size:34px}
+.t0{border-color:#ff8a5c}.t1{border-color:#5cc8ff}
+#tvT0{left:40px}#tvT1{right:40px}
+.team.win{box-shadow:0 0 30px 6px #ffd23f}
+#punkte{position:absolute;left:40px;width:171px;bottom:32px;text-align:center;color:#c6cbf0;font-size:18px}
+#punkte b{display:block;font-size:48px;color:#ffd23f}
+#uhr{position:absolute;right:40px;width:171px;bottom:40px;text-align:center;font-size:44px;font-weight:800}
+#rahmen{position:absolute;left:235px;top:140px;width:810px;height:540px;border-radius:20px;overflow:hidden;box-shadow:0 0 0 2px rgba(207,214,255,.5),0 20px 40px rgba(0,0,0,.7);background:#0b0f2a}
+#hinten{position:absolute;inset:-80px;width:970px;height:700px;object-fit:cover;filter:blur(60px) brightness(.4)}
+#fenster{position:absolute;overflow:hidden}
+#foto{width:100%;height:100%;display:block}
+#kacheln{position:absolute;inset:0;display:grid}
+#kacheln div{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;border:2px solid #14183a;background:linear-gradient(160deg,#6a78d8,#3a4389 45%,#1d2458);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 8px rgba(0,0,0,.4);transition:opacity .35s,transform .35s}
+#kacheln div.offen{opacity:0;transform:scale(.6)}
+#loesung{position:absolute;left:0;right:0;bottom:0;padding:14px 20px 10px;text-align:center;background:linear-gradient(180deg,transparent,rgba(5,6,15,.92) 35%)}
+#loesung b{display:block;font-family:M9,system-ui,sans-serif;font-size:42px;color:#ffd23f;text-shadow:0 3px 0 #6e4700}
+#loesung span{display:block;font-size:20px;min-height:24px}
+#loesung small{display:block;font-size:12px;color:#c6cbf0;margin-top:4px}
+#sWarte{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#sWarte .titel{font-size:96px}
+#qr svg{width:250px;height:250px;display:block;background:#fff;border-radius:12px}
+#code{font-size:56px;font-weight:800;letter-spacing:.2em}
+#tvStat{color:#c6cbf0;font-size:18px}
+#sEnde{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px}
+#sEnde .titel{font-size:72px;max-width:1100px}
+#sEnde .reihe{display:flex;gap:48px}
+#sEnde .team{position:static;width:340px}
+#sEnde .team b{font-size:72px}
+.tvknopf{position:absolute;bottom:8px;z-index:9;font-size:13px;min-height:30px;padding:2px 10px;opacity:.45;border-width:1px}
+.tvknopf:hover{opacity:1}
+#bVoll{right:8px}#bRaum{right:96px}
+#raumInfo{position:absolute;right:12px;bottom:48px;z-index:9;background:#14183a;border:2px solid #ffd23f;border-radius:14px;padding:12px;text-align:center}
+#raumInfo svg{width:180px;height:180px;background:#fff;display:block}
+
+/* Intro */
+#sIntro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px}
+@keyframes flip{0%{transform:perspective(600px) translateZ(260px) rotateX(-100deg);opacity:0}70%{transform:perspective(600px) translateZ(0) rotateX(18deg);opacity:1}100%{transform:perspective(600px) rotateX(0);opacity:1}}
+@keyframes shine{from{background-position:220% 0,0 0}to{background-position:-120% 0,0 0}}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes links{from{transform:translateX(-700px)}to{transform:translateX(0)}}
+@keyframes rechts{from{transform:translateX(700px)}to{transform:translateX(0)}}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes schwenk{from{transform:rotate(-35deg)}to{transform:rotate(35deg)}}
+@keyframes blitz{0%{opacity:0}30%{opacity:.7}100%{opacity:0}}
+#sIntro .boden{position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.14) 45%,rgba(255,255,255,0) 58%),linear-gradient(180deg,rgba(130,150,255,.45),rgba(20,24,70,.75) 45%,#04050c);border-top:3px solid #cfd6ff;box-shadow:0 -8px 30px rgba(130,160,255,.6)}
+#sIntro .podest{position:absolute;left:190px;bottom:6px;width:900px;height:170px;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#5563c8 0%,#20286b 55%,#0b0f30 100%);border:4px solid #ffd23f;box-shadow:0 0 34px rgba(255,210,63,.75),inset 0 8px 30px rgba(255,255,255,.35),0 16px 0 #6b4a00,0 30px 40px rgba(0,0,0,.8)}
+#sIntro .lichter{position:absolute;left:40px;right:40px;top:16px;display:flex;justify-content:space-between}
+#sIntro .lichter i{width:10px;height:10px;border-radius:50%;background:#fff3b0;box-shadow:0 0 12px 4px rgba(255,210,63,.8);animation:twinkle .8s ease-in-out 8}
+#sIntro .beam{width:320px;height:760px;animation:schwenk 1.4s ease-in-out 6 alternate}
+#sIntro .lampe{position:absolute;top:-28px;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 0 30px 14px rgba(var(--c),.9),0 0 90px 40px rgba(var(--c),.45)}
+#logo{position:relative;margin:0;display:flex;gap:2px;font-family:M9,system-ui,sans-serif;font-weight:900;font-size:104px;line-height:1.15}
+#logo>span{display:grid;justify-items:center;min-width:56px;animation:flip .55s ease-out both}
+#logo span span{grid-area:1/1}
+#logo span span:first-child{color:#c89200;text-shadow:0 1px 0 #b07d00,0 2px 0 #b07d00,0 3px 0 #b07d00,0 4px 0 #b07d00,0 5px 0 #b07d00,0 6px 0 #6e4700,0 7px 0 #6e4700,0 8px 0 #6e4700,0 9px 0 #6e4700,0 10px 0 #6e4700,0 11px 0 #6e4700,0 12px 0 #6e4700,0 22px 18px rgba(0,0,0,.7),0 0 36px rgba(255,210,63,.5)}
+#logo span span:last-child{position:relative;color:transparent;background-image:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%),linear-gradient(180deg,#fffbe0 0%,#ffe566 28%,#d99a00 50%,#fff0a0 58%,#ffc815 76%,#a86f00 100%);background-size:250% 100%,100% 100%;background-repeat:no-repeat;background-position:220% 0,0 0;-webkit-background-clip:text;background-clip:text;animation:shine 1.6s ease-in-out 3}
+#vs{position:relative;display:flex;align-items:center;gap:48px;font-weight:800;font-size:40px}
+#vs div{background:rgba(10,14,44,.75);border:2px solid;border-radius:16px;padding:18px 48px;max-width:480px;text-align:center;overflow-wrap:anywhere}
+#vs div:first-child{border-color:#ff8a5c;animation:links .6s ease-out 2.2s both}
+#vs div:last-child{border-color:#5cc8ff;animation:rechts .6s ease-out 2.2s both}
+#vs em{font-style:normal;font-size:48px;color:#ffd23f;text-shadow:0 4px 0 #8a5f00,0 0 24px rgba(255,210,63,.8);animation:pop .4s ease-out 2.9s both}
+#blitz{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:blitz .7s ease-out 3.8s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Spielleitung */
+#leit{max-width:440px;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:14px}
+#leit .titel{font-size:30px}
+.karte{background:rgba(10,14,44,.75);box-shadow:0 8px 20px rgba(0,0,0,.45);border-radius:16px;padding:14px}
+.sub{font-size:15px;color:#c6cbf0}
+.g2,.g3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+label.feld{display:flex;flex-direction:column;gap:6px;color:#c6cbf0}
+input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;background:rgba(10,14,44,.75);color:#fff;font-size:22px;padding:0 14px;font-family:inherit}
+#n0{border-color:#ff8a5c}#n1{border-color:#5cc8ff}
+.gross{min-height:100px;border-radius:20px;border:0;background:#fff;color:#14183a;font-size:28px;font-weight:800}
+.tb{min-height:72px;border:0;color:#14183a;font-size:21px;font-weight:700;overflow-wrap:anywhere}
+.tb.t0{background:#ff8a5c}.tb.t1{background:#5cc8ff}
+#raster{display:grid;gap:4px}
+#raster button{min-height:44px;padding:0;background:#3a4389;border-width:1px}
+#raster button.offen{background:transparent;opacity:.35}
+</style>
+</head>
+<body>
+
+<div id="start" hidden>
+  <h1 class="titel"><span aria-hidden="true">Aufgedeckt!</span><span>Aufgedeckt!</span></h1>
+  <button class="gold" id="wTv">Dieses Gerät wird der Fernseher</button>
+  <button id="wLeit">Dieses Gerät wird die Spielleitung</button>
+  <p class="sub">Laptop an den Fernseher anschließen und „Fernseher“ wählen. Mit dem Handy den QR-Code scannen.</p>
+  <p class="sub" id="nachweis"></p>
+</div>
+
+<div id="tv" hidden>
+  <div id="stage">
+    <section class="scr" id="sWarte">
+      <h1 class="titel"><span aria-hidden="true">Aufgedeckt!</span><span>Aufgedeckt!</span></h1>
+      <div id="qr"></div>
+      <div id="code">····</div>
+      <div id="tvStat">Verbinde …</div>
+      <button class="gold" id="bTon" hidden>Ton einschalten</button>
+    </section>
+    <section class="scr" id="sIntro" hidden></section>
+    <section class="scr" id="sBild" hidden>
+      <div class="floor"></div>
+      <div class="beam" style="left:-20px;--c:92,200,255"></div>
+      <div class="beam" style="right:-20px;--c:255,138,92;animation-duration:5s"></div>
+      <div class="kopf"><small id="nr"></small><h1 id="rubrik"></h1></div>
+      <div class="team t0" id="tvT0"><span></span><b>0</b></div>
+      <div class="team t1" id="tvT1"><span></span><b>0</b></div>
+      <div id="rahmen">
+        <img id="hinten" alt="">
+        <div id="fenster"><img id="foto" alt="Rätselbild"><div id="kacheln"></div></div>
+        <div id="loesung" hidden><b></b><span></span><small></small></div>
+      </div>
+      <div id="punkte">Jetzt zu holen<b></b></div>
+      <div id="uhr"></div>
+    </section>
+    <section class="scr" id="sEnde" hidden>
+      <h1 class="titel"><span aria-hidden="true"></span><span></span></h1>
+      <div class="reihe"><div class="team t0"><span></span><b></b></div><div class="team t1"><span></span><b></b></div></div>
+    </section>
+  </div>
+  <div id="raumInfo" hidden></div>
+  <button class="tvknopf" id="bRaum" hidden></button>
+  <button class="tvknopf" id="bVoll">Vollbild</button>
+</div>
+
+<div id="leit" hidden>
+  <h1 class="titel"><span aria-hidden="true" id="lt0">Spielleitung</span><span id="lt1">Spielleitung</span></h1>
+  <div class="sub" id="lStat" style="text-align:center">○ nicht verbunden</div>
+
+  <div id="lCode" class="karte" hidden>
+    <p>Den 4-stelligen Code vom Fernseher eintippen:</p>
+    <input id="fCode" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Raumcode">
+    <p><button class="gold" id="bJoin" style="width:100%">Verbinden</button></p>
+  </div>
+
+  <div id="lSetup" hidden style="display:flex;flex-direction:column;gap:14px">
+    <label class="feld">Name für Team 1<input id="n0" maxlength="18" placeholder="Team 1"></label>
+    <label class="feld">Name für Team 2<input id="n1" maxlength="18" placeholder="Team 2"></label>
+    <div class="sub">Rubriken</div><div class="g2" id="rubriken"></div>
+    <div class="sub">Anzahl Bilder</div><div class="g3" id="anzahl"></div>
+    <button class="gold" id="bStart" style="min-height:64px;font-size:22px">Spiel starten</button>
+  </div>
+
+  <div id="lIntro" hidden><button class="gross" style="width:100%" data-cmd="weiter">Zum ersten Bild</button></div>
+
+  <div id="lSpiel" hidden style="display:flex;flex-direction:column;gap:12px">
+    <div class="karte"><div class="sub" id="lInfo"></div><div style="font-size:30px;font-weight:800" id="lName"></div></div>
+    <div class="g2"><button data-modus="selbst">Selbst aufdecken</button><button data-modus="countdown">Countdown 30 s</button></div>
+    <div class="g3"><button data-art="kacheln">Kacheln</button><button data-art="unscharf">Unscharf</button><button data-art="zoom">Zoom</button></div>
+    <div id="raster"></div>
+    <button class="gross" id="bHaupt"></button>
+    <div class="sub" style="text-align:center" id="lPunkte"></div>
+    <div class="sub">Richtig geraten von</div>
+    <div class="g2"><button class="tb t0" data-cmd="richtig" data-team="0"></button><button class="tb t1" data-cmd="richtig" data-team="1"></button></div>
+    <button data-cmd="alles" id="bAlles">Keiner – alles aufdecken</button>
+    <button data-cmd="zurueck" id="bZurueck">Wertung zurücknehmen</button>
+    <button data-cmd="weiter" id="bWeiter">Nächstes Bild</button>
+    <button data-cmd="abbrechen" id="bEndeSpiel" style="opacity:.6">Spiel beenden</button>
+  </div>
+
+  <div id="lEnde" hidden><div class="karte" id="lErgebnis" style="font-size:22px;text-align:center"></div><p><button class="gross" style="width:100%" data-cmd="neu">Neues Spiel</button></p></div>
+</div>
+
+<script src="peerjs.min.js"></script>
+<script src="qrcode.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const PRE="aufgedeckt-j87-",PEEROPT=window.AD_PEER||{};
+const mische=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let BILDER=[];
+const bilderDa=fetch("bilder.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(j=>BILDER=j);
+let wach=null;
+async function wachHalten(){try{wach=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wach)wachHalten()});
+addEventListener("hashchange",()=>location.reload());
+
+/* ================= Fernseher ================= */
+function tv(){
+  const conns=new Set();
+  let code=lsGet("ad_code",""),peer=null,fehlversuche=0;
+  if(!/^\d{4}$/.test(code))code=String(1000+Math.floor(Math.random()*9000));
+  const S={phase:"warte",namen:["Team 1","Team 2"],stand:[0,0],runde:[],i:0,modus:"selbst",art:"kacheln",offen:[],stufe:0,zeit:0,laeuft:false,geloest:false,sieger:null,bereit:false};
+  let ctx=null,ticker=null,t0=0,introTimer=0,reihenfolge=[],fokus=[.5,.5];
+
+  const stage=$("stage");
+  const passen=()=>{const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform="translate(-50%,-50%) scale("+s+")"};
+  addEventListener("resize",passen);passen();
+  $("tv").hidden=false;wachHalten();
+
+  /* ---- Ton ---- */
+  function ton(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ctx)ctx=new C();ctx.resume();
+    setTimeout(()=>{$("bTon").hidden=ctx.state==="running"},300)}
+  function tone(f,at,dur,type,vol){if(!ctx||ctx.state!=="running")return;const t=ctx.currentTime+.05+at,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur)}
+  function jingle(){
+    for(let i=0;i<16;i++){tone(i%2?90:65,i*.25,.18,"sine",.35);tone([98,98,117,131][Math.floor(i/4)],i*.25+.125,.12,"square",.06)}
+    [[392,0],[392,.25],[466,.5],[587,1],[523,1.5],[587,1.75],[698,2.2],[784,2.9]].forEach(([f,at])=>{tone(f,at,.3,"sawtooth",.09);tone(f*1.005,at,.3,"sawtooth",.07)});
+    [392,494,587,784].forEach(f=>tone(f,3.8,1.4,"sawtooth",.07));
+  }
+  const fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.35,"sawtooth",.08));
+  $("bTon").onclick=ton;ton();
+  stage.addEventListener("click",ton);
+
+  /* ---- Intro ---- */
+  function intro(){
+    const c=["92,200,255","255,224,120","255,138,92"];
+    $("sIntro").innerHTML='<div class="boden"></div><div class="podest"></div><div class="lichter">'+Array.from({length:25},(_,i)=>'<i style="animation-delay:'+(i%4*.2)+'s"></i>').join("")+'</div>'+
+      '<div class="beam" style="left:60px;--c:'+c[0]+'"></div><div class="lampe" style="left:192px;--c:'+c[0]+'"></div>'+
+      '<div class="beam" style="left:480px;--c:'+c[1]+';animation-duration:1.8s;animation-iteration-count:4;animation-direction:alternate-reverse"></div><div class="lampe" style="left:612px;--c:'+c[1]+'"></div>'+
+      '<div class="beam" style="right:60px;--c:'+c[2]+';animation-duration:1.1s;animation-iteration-count:8;animation-direction:alternate-reverse"></div><div class="lampe" style="right:192px;--c:'+c[2]+'"></div>'+
+      '<h1 id="logo" aria-label="Aufgedeckt!">'+[..."AUFGEDECKT!"].map((ch,i)=>'<span aria-hidden="true" style="animation-delay:'+(.3+i*.14)+'s"><span>'+ch+'</span><span style="animation-delay:'+(2.4+i*.07)+'s">'+ch+'</span></span>').join("")+'</h1>'+
+      '<div id="vs"><div></div><em>gegen</em><div></div></div><div id="blitz"></div>';
+    const d=$("vs").querySelectorAll("div");d[0].textContent=S.namen[0];d[1].textContent=S.namen[1];
+    jingle();
+  }
+
+  /* ---- Bild ---- */
+  const bild=()=>S.runde[S.i];
+  const raster=()=>bild()&&bild().h>bild().w?[4,6]:[6,4];
+  function fortschritt(){
+    if(S.geloest)return 1;
+    if(S.modus==="countdown")return Math.min(1,S.zeit/30);
+    return S.art==="kacheln"?S.offen.length/24:S.stufe/10;
+  }
+  function punkte(){
+    if(S.modus==="countdown")return Math.ceil(Math.max(0,30-S.zeit)/3)*10;
+    return S.art==="kacheln"?Math.max(10,100-S.offen.length*5):Math.max(10,100-S.stufe*10);
+  }
+  function ladeBild(){
+    const b=bild(),f=$("foto");
+    Object.assign(S,{offen:[],stufe:0,zeit:0,laeuft:false,geloest:false,sieger:null,bereit:false});
+    stoppUhr();
+    reihenfolge=mische([...Array(24).keys()]);fokus=[.25+Math.random()*.5,.25+Math.random()*.5];
+    const s=Math.min(810/b.w,540/b.h),w=Math.round(b.w*s),h=Math.round(b.h*s);
+    Object.assign($("fenster").style,{width:w+"px",height:h+"px",left:(810-w)/2+"px",top:(540-h)/2+"px",visibility:"hidden"});
+    $("hinten").style.visibility="hidden";
+    const [sp,ze]=raster(),k=$("kacheln");
+    k.style.gridTemplateColumns="repeat("+sp+",1fr)";k.style.gridTemplateRows="repeat("+ze+",1fr)";
+    k.innerHTML=Array.from({length:24},(_,i)=>"<div>"+(i+1)+"</div>").join("");
+    const fertig=()=>{if(bild()!==b)return;S.bereit=true;$("fenster").style.visibility="";$("hinten").style.visibility="";zeige()};
+    f.onload=fertig;
+    f.onerror=()=>{if(bild()!==b)return;S.runde.splice(S.i,1);if(S.i>=S.runde.length)ende();else ladeBild();zeige()};
+    f.removeAttribute("src");f.src=b.f;$("hinten").src=b.f;
+    const g=lsGet("ad_gesehen",[]);if(!g.includes(b.f)){g.push(b.f);lsSet("ad_gesehen",g)}
+  }
+  function start(cfg){
+    const wahl=BILDER.filter(b=>cfg.rubriken.includes(b.k));
+    if(!wahl.length)return;
+    let gesehen=lsGet("ad_gesehen",[]);
+    let frisch=wahl.filter(b=>!gesehen.includes(b.f));
+    if(frisch.length<cfg.anzahl){lsSet("ad_gesehen",gesehen.filter(f=>!wahl.some(b=>b.f===f)));frisch=wahl}
+    S.runde=mische(frisch).slice(0,cfg.anzahl);S.i=0;S.stand=[0,0];
+    S.namen=[0,1].map(i=>(cfg.namen[i]||"").trim().slice(0,18)||"Team "+(i+1));
+    S.phase="intro";ton();intro();
+    clearTimeout(introTimer);introTimer=setTimeout(erstes,7000);
+  }
+  function erstes(){if(S.phase!=="intro")return;clearTimeout(introTimer);S.phase="bild";ladeBild();zeige()}
+  function ende(){stoppUhr();S.phase="ende";fanfare()}
+  function stoppUhr(){clearInterval(ticker);ticker=null;S.laeuft=false}
+  function loese(team){
+    if(S.geloest)return;
+    const p=punkte();S.wert=p;stoppUhr();S.geloest=true;S.sieger=team===null?null:{team,p};
+    if(team!==null){S.stand[team]+=p;fanfare()}
+  }
+  function cmd(m){
+    if(m.c==="start"){if(S.phase==="warte"||S.phase==="ende")start(m.cfg);return}
+    if(m.c==="neu"||m.c==="abbrechen"){stoppUhr();clearTimeout(introTimer);S.phase="warte";return}
+    if(S.phase==="intro"){if(m.c==="weiter")erstes();return}
+    if(S.phase!=="bild")return;
+    if(m.c==="modus"||m.c==="art"){
+      if(S.geloest||S.laeuft||S.zeit||S.offen.length||S.stufe)return;
+      if(m.c==="modus"&&["selbst","countdown"].includes(m.v))S.modus=m.v;
+      if(m.c==="art"&&["kacheln","unscharf","zoom"].includes(m.v))S.art=m.v;
+      return}
+    if(m.c==="weiter"){if(m.i!==S.i)return;S.i++;if(S.i>=S.runde.length)ende();else ladeBild();return}
+    if(m.c==="zurueck"){if(S.sieger){S.stand[S.sieger.team]-=S.sieger.p;S.sieger=null}return}
+    if(!S.bereit)return;
+    if(m.c==="richtig"){
+      if(m.i!==S.i)return;
+      if(!S.geloest)loese(m.team);
+      else if(!S.sieger){const p=S.wert;S.sieger={team:m.team,p};S.stand[m.team]+=p}
+      return}
+    if(S.geloest)return;
+    if(m.c==="alles"){loese(null);return}
+    if(m.c==="kachel"&&S.modus==="selbst"&&S.art==="kacheln"){if(m.n>=0&&m.n<24&&!S.offen.includes(m.n))S.offen.push(m.n);tone(660,0,.12,"sine",.15);return}
+    if(m.c==="mehr"&&S.modus==="selbst"){
+      if(S.art==="kacheln"){const n=reihenfolge.find(x=>!S.offen.includes(x));if(n!==undefined)S.offen.push(n)}
+      else S.stufe=Math.min(10,S.stufe+1);
+      tone(660,0,.12,"sine",.15);return}
+    if(m.c==="countdown"&&S.modus==="countdown"){
+      if(S.laeuft){stoppUhr();return}
+      if(S.zeit>=30)return;
+      S.laeuft=true;t0=performance.now()-S.zeit*1000;let letzteSek=-1;
+      ticker=setInterval(()=>{
+        S.zeit=Math.min(30,(performance.now()-t0)/1000);
+        const sek=Math.ceil(30-S.zeit);
+        if(sek!==letzteSek){letzteSek=sek;if(sek<=5&&sek>0)tone(880,0,.12,"square",.08)}
+        if(S.zeit>=30){stoppUhr();tone(220,0,.7,"sawtooth",.15)}
+        zeige();
+      },100);
+    }
+  }
+
+  /* ---- Anzeige ---- */
+  let gesendet="";
+  function zeige(){
+    const P=S.phase;
+    for(const [id,ph] of [["sWarte","warte"],["sIntro","intro"],["sBild","bild"],["sEnde","ende"]])$(id).hidden=P!==ph;
+    $("bRaum").hidden=P==="warte";if(P==="warte")$("raumInfo").hidden=true;
+    const b=bild(),p=fortschritt();
+    if(P==="bild"&&b){
+      $("nr").textContent="Aufgedeckt! · Bild "+(S.i+1)+" von "+S.runde.length;$("rubrik").textContent=b.k;
+      [0,1].forEach(i=>{const e=$("tvT"+i);e.querySelector("span").textContent=S.namen[i];e.querySelector("b").textContent=S.stand[i];e.classList.toggle("win",!!S.sieger&&S.sieger.team===i)});
+      $("punkte").hidden=S.geloest;$("punkte").querySelector("b").textContent=punkte();
+      $("uhr").textContent=S.modus==="countdown"&&!S.geloest?Math.ceil(30-S.zeit)+" s":"";
+      const f=$("foto"),k=$("kacheln"),auf=S.geloest||(S.modus==="countdown"&&S.zeit>=30);
+      k.hidden=S.art!=="kacheln"||auf;
+      const offen=S.modus==="countdown"?reihenfolge.slice(0,Math.floor(p*24)):S.offen;
+      [...k.children].forEach((d,i)=>d.classList.toggle("offen",offen.includes(i)));
+      let blur=0,zoom=1;
+      if(!auf&&S.art==="unscharf")blur=55*Math.pow(1-p,1.7);
+      if(!auf&&S.art==="zoom")zoom=1+9*Math.pow(1-p,2);
+      f.style.filter=blur>.3?"blur("+blur.toFixed(1)+"px)":"";
+      f.style.transformOrigin=fokus[0]*100+"% "+fokus[1]*100+"%";
+      f.style.transform="scale("+Math.max(zoom,1+blur/250).toFixed(3)+")";
+      const l=$("loesung");l.hidden=!S.geloest;
+      if(S.geloest){l.querySelector("b").textContent=b.n;
+        l.querySelector("span").textContent=S.sieger?"+"+S.sieger.p+" für "+S.namen[S.sieger.team]:"";
+        l.querySelector("small").textContent="Foto: "+b.u+" · "+b.l+" · Wikimedia Commons (verkleinert)"}
+    }
+    if(P==="ende"){
+      const [a,c]=S.stand,t=a===c?"Unentschieden!":"Sieger: "+S.namen[a>c?0:1];
+      $("sEnde").querySelectorAll(".titel span").forEach(s=>s.textContent=t);
+      $("sEnde").querySelectorAll(".team").forEach((e,i)=>{e.querySelector("span").textContent=S.namen[i];e.querySelector("b").textContent=S.stand[i];e.classList.toggle("win",S.stand[i]===Math.max(a,c))});
+    }
+    sende();
+  }
+  function nachricht(){
+    const b=bild(),m={t:"zustand",phase:S.phase,namen:S.namen,stand:S.stand,rubriken:{}};
+    for(const x of BILDER)m.rubriken[x.k]=(m.rubriken[x.k]||0)+1;
+    if(S.phase==="bild"&&b){const [sp]=raster();
+      Object.assign(m,{i:S.i,n:S.runde.length,name:b.n,rubrik:b.k,modus:S.modus,art:S.art,offen:S.offen,spalten:sp,punkte:punkte(),sek:Math.ceil(30-S.zeit),laeuft:S.laeuft,zeit0:S.zeit===0,unberuehrt:!S.laeuft&&!S.zeit&&!S.offen.length&&!S.stufe,stufe:S.stufe,geloest:S.geloest,gewertet:!!S.sieger,bereit:S.bereit})}
+    return m;
+  }
+  function sende(an){
+    const m=nachricht(),j=JSON.stringify(m);
+    if(!an&&j===gesendet)return;gesendet=j;
+    for(const c of an?[an]:conns)if(c.open){try{c.send(m)}catch(e){}}
+  }
+
+  /* ---- Verbindung ---- */
+  function paint(){
+    const url=location.origin+location.pathname+"?r="+code+"#leitung";
+    const q=qrcode(0,"M");q.addData(url);q.make();
+    const svg=q.createSvgTag({scalable:true,margin:2});
+    $("qr").innerHTML=svg;$("qr").dataset.url=url;$("code").textContent=code;
+    $("raumInfo").innerHTML=svg+"<b>Code "+code+"</b>";$("bRaum").textContent="Raum "+code;
+  }
+  function status(t){$("tvStat").textContent=t}
+  function verbinden(){
+    if(peer){try{peer.destroy()}catch(e){}}
+    const p=peer=new Peer(PRE+code,PEEROPT);
+    p.on("open",()=>{if(p!==peer)return;fehlversuche=0;lsSet("ad_code",code);paint();bereitText()});
+    p.on("connection",c=>{
+      const weg=()=>{conns.delete(c);bereitText()};
+      c.on("open",()=>{c.last=Date.now();conns.add(c);sende(c);bereitText();$("raumInfo").hidden=true});
+      c.on("data",m=>{c.last=Date.now();if(m&&m.t==="cmd"){cmd(m);zeige()}});
+      c.on("close",weg);c.on("error",weg);
+    });
+    p.on("disconnected",()=>setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected)p.reconnect()},2000));
+    p.on("error",e=>{if(p!==peer)return;
+      if(e.type==="unavailable-id"&&++fehlversuche>5){code=String(1000+Math.floor(Math.random()*9000));fehlversuche=0}
+      status("Keine Verbindung zum Vermittlungsdienst – neuer Versuch …");
+      setTimeout(()=>{if(p===peer&&p.destroyed)verbinden()},2500)});
+  }
+  let speicher="";
+  function bereitText(){
+    status(!BILDER.length?"Noch keine Bilder vorhanden – bitte in ein paar Minuten neu laden.":
+      (conns.size?"● Spielleitung verbunden – bitte am Handy starten":"QR-Code mit dem Handy scannen")+speicher);
+  }
+  setInterval(()=>{for(const c of [...conns]){try{c.send({t:"ping"})}catch(e){}if(Date.now()-c.last>15000){conns.delete(c);try{c.close()}catch(e){}bereitText()}}},3000);
+  addEventListener("pagehide",()=>{try{peer&&peer.destroy()}catch(e){}});
+  $("bRaum").onclick=()=>{$("raumInfo").hidden=!$("raumInfo").hidden};
+  $("bVoll").onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
+  paint();verbinden();zeige();
+
+  bilderDa.then(async()=>{
+    bereitText();zeige();sende(null);
+    // alle Bilder einmal holen, damit sie im Speicher liegen
+    if("serviceWorker" in navigator){
+      await navigator.serviceWorker.ready;let n=0;
+      for(const b of BILDER){try{const r=await fetch(b.f);if(r.ok){await r.blob();n++}}catch(e){}
+        speicher=" · "+n+"/"+BILDER.length+" Bilder gespeichert";if(S.phase==="warte")bereitText()}
+    }
+  });
+}
+
+/* ================= Spielleitung ================= */
+function leitung(){
+  $("leit").hidden=false;wachHalten();
+  let code=new URLSearchParams(location.search).get("r")||lsGet("ad_join",""),peer=null,conn=null,last=0,Z=null,gen=0;
+  const titel=t=>{$("lt0").textContent=t;$("lt1").textContent=t};
+  const send=(c,extra)=>{if(conn&&conn.open)conn.send(Object.assign({t:"cmd",c,i:Z&&Z.i},extra))};
+  const cfg=lsGet("ad_cfg",{namen:["",""],rubriken:null,anzahl:10});
+  $("n0").value=cfg.namen[0];$("n1").value=cfg.namen[1];
+
+  function setup(){
+    const r=Z.rubriken,alle=Object.keys(r);
+    if(!cfg.rubriken||!cfg.rubriken.some(k=>r[k]))cfg.rubriken=alle.slice();
+    $("rubriken").innerHTML="";
+    for(const k of alle){const b=document.createElement("button");b.textContent=k+" ("+r[k]+")";b.className=cfg.rubriken.includes(k)?"on":"";
+      b.onclick=()=>{cfg.rubriken=cfg.rubriken.includes(k)?cfg.rubriken.filter(x=>x!==k):[...cfg.rubriken,k];setup()};$("rubriken").append(b)}
+    $("anzahl").innerHTML="";
+    for(const n of [6,10,16]){const b=document.createElement("button");b.textContent=n;b.className=cfg.anzahl===n?"on":"";b.onclick=()=>{cfg.anzahl=n;setup()};$("anzahl").append(b)}
+    $("bStart").disabled=!cfg.rubriken.some(k=>r[k]);
+  }
+  $("bStart").onclick=()=>{cfg.namen=[$("n0").value,$("n1").value];lsSet("ad_cfg",cfg);send("start",{cfg})};
+
+  let letzte="";
+  function zeige(){
+    const da=conn&&conn.open;
+    $("lStat").textContent=da?"● verbunden mit Fernseher "+code:code?"○ verbinde mit "+code+" …":"○ nicht verbunden";
+    $("lCode").hidden=!!da;
+    const P=da&&Z?Z.phase:"";
+    $("lSetup").hidden=P!=="warte";$("lIntro").hidden=P!=="intro";$("lSpiel").hidden=P!=="bild";$("lEnde").hidden=P!=="ende";
+    titel(P==="warte"?"Wer spielt?":"Spielleitung");
+    if(P==="warte"){const k=JSON.stringify(Z.rubriken);if(k!==letzte){letzte=k;setup()}}
+    if(P==="ende")$("lErgebnis").textContent=Z.namen[0]+": "+Z.stand[0]+" · "+Z.namen[1]+": "+Z.stand[1];
+    if(P!=="bild")return;
+    $("lInfo").textContent="Lösung (nur du siehst sie) · Bild "+(Z.i+1)+" von "+Z.n+" · "+Z.rubrik;
+    $("lName").textContent=Z.name;
+    document.querySelectorAll("[data-modus]").forEach(b=>{b.className=b.dataset.modus===Z.modus?"on":"";b.disabled=!Z.unberuehrt||Z.geloest});
+    document.querySelectorAll("[data-art]").forEach(b=>{b.className=b.dataset.art===Z.art?"on":"";b.disabled=!Z.unberuehrt||Z.geloest});
+    const r=$("raster"),mitRaster=Z.modus==="selbst"&&Z.art==="kacheln"&&!Z.geloest;
+    r.hidden=!mitRaster;
+    if(mitRaster){
+      if(!r.children.length)for(let n=0;n<24;n++){const b=document.createElement("button");b.textContent=n+1;b.onclick=()=>send("kachel",{n});r.append(b)}
+      r.style.gridTemplateColumns="repeat("+Z.spalten+",1fr)";
+      [...r.children].forEach((b,n)=>b.className=Z.offen.includes(n)?"offen":"");
+    }
+    const h=$("bHaupt");h.hidden=Z.geloest;
+    if(Z.modus==="countdown"){h.textContent=Z.laeuft?"Stopp – geraten!":Z.sek<=0?"Zeit abgelaufen":Z.zeit0?"Countdown starten":"Weiter ("+Z.sek+" s)";h.disabled=!Z.bereit||Z.sek<=0}
+    else{h.textContent=Z.art==="kacheln"?"Zufällige Kachel":Z.art==="unscharf"?"Schärfer stellen":"Weiter rauszoomen";h.disabled=!Z.bereit||(Z.art==="kacheln"?Z.offen.length>=24:Z.stufe>=10)}
+    h.onclick=()=>send(Z.modus==="countdown"?"countdown":"mehr");
+    $("lPunkte").textContent=Z.geloest?"Aufgelöst":"Aktuell "+Z.punkte+" Punkte"+(Z.modus==="countdown"?" · "+Z.sek+" s":"");
+    document.querySelectorAll(".tb").forEach(b=>{const t=+b.dataset.team;b.textContent=Z.namen[t]+" ("+Z.stand[t]+")";b.disabled=!Z.bereit||Z.gewertet});
+    $("bAlles").hidden=Z.geloest;$("bZurueck").hidden=!Z.gewertet;
+    $("bWeiter").textContent=Z.i+1>=Z.n?"Zum Ergebnis":Z.geloest?"Nächstes Bild":"Bild überspringen";
+    $("bWeiter").className=Z.geloest?"gold":"";
+  }
+  document.querySelectorAll("[data-cmd]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.cmd==="abbrechen"&&!confirm("Spiel wirklich beenden?"))return;
+    send(b.dataset.cmd,b.dataset.team!==undefined?{team:+b.dataset.team}:undefined)});
+  document.querySelectorAll("[data-modus]").forEach(b=>b.onclick=()=>send("modus",{v:b.dataset.modus}));
+  document.querySelectorAll("[data-art]").forEach(b=>b.onclick=()=>send("art",{v:b.dataset.art}));
+
+  let versuchSeit=0;
+  function verbinden(){
+    const g=++gen;conn=null;Z=null;versuchSeit=Date.now();
+    if(peer){try{peer.destroy()}catch(e){}peer=null}
+    zeige();if(!/^\d{4}$/.test(code))return;
+    const p=peer=new Peer(PEEROPT);
+    p.on("open",()=>{if(g!==gen)return;
+      const c=p.connect(PRE+code,{reliable:true});
+      c.on("open",()=>{if(g!==gen)return;conn=c;last=Date.now();lsSet("ad_join",code);zeige()});
+      c.on("data",m=>{if(g!==gen)return;last=Date.now();if(m&&m.t==="zustand"){Z=m;zeige()}});
+      c.on("close",()=>{if(g!==gen)return;conn=null;versuchSeit=Date.now()-6000;zeige()});
+    });
+    p.on("error",()=>{if(g===gen&&!(conn&&conn.open))versuchSeit=Date.now()-6000});
+  }
+  setInterval(()=>{
+    if(conn&&conn.open){try{conn.send({t:"ping"})}catch(e){}if(Date.now()-last>15000)verbinden()}
+    else if(/^\d{4}$/.test(code)&&Date.now()-versuchSeit>9000)verbinden();
+  },3000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(!conn||!conn.open||Date.now()-last>8000))verbinden()});
+  $("bJoin").onclick=()=>{const v=$("fCode").value.trim();if(/^\d{4}$/.test(v)){code=v;verbinden()}};
+  $("fCode").value=code;
+  addEventListener("pagehide",()=>{try{peer&&peer.destroy()}catch(e){}});
+  verbinden();
+}
+
+/* ================= Start ================= */
+if(location.hash==="#tv")tv();
+else if(location.hash==="#leitung")leitung();
+else{
+  $("start").hidden=false;
+  $("wTv").onclick=()=>{location.hash="tv"};
+  $("wLeit").onclick=()=>{location.hash="leitung"};
+  bilderDa.then(()=>{
+    if(!BILDER.length){$("nachweis").textContent="Die Bilder werden noch geholt.";return}
+    const d=document.createElement("details");d.innerHTML="<summary>Bildnachweise ("+BILDER.length+")</summary>";
+    for(const b of BILDER){const a=document.createElement("a");a.href=b.quelle;a.target="_blank";a.rel="noopener";a.textContent=b.n+": "+b.u+" · "+b.l;a.style.display="block";d.append(a)}
+    $("nachweis").append(d);
+  });
+}
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
