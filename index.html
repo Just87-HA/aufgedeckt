@@ -71,6 +71,9 @@ a{color:#ffd23f}
 #raumInfo{position:absolute;right:12px;bottom:48px;z-index:9;background:#14183a;border:2px solid #ffd23f;border-radius:14px;padding:12px;text-align:center}
 #raumInfo svg{width:180px;height:180px;background:#fff;display:block}
 
+#bTon{position:absolute;left:8px;bottom:8px;z-index:9;border:0;border-radius:99px;font-weight:800;min-height:34px;font-size:16px;background:#3ddc84;color:#06210f}
+#bTon.aus{font-size:24px;min-height:56px;padding:8px 24px;background:#ff5c5c;color:#fff;box-shadow:0 0 24px rgba(255,92,92,.9)}
+#hinweis{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:10;background:#ffd23f;color:#14183a;font-weight:800;font-size:22px;padding:12px 24px;border-radius:14px;white-space:nowrap}
 /* Intro */
 #sIntro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px}
 @keyframes flip{0%{transform:perspective(600px) translateZ(260px) rotateX(-100deg);opacity:0}70%{transform:perspective(600px) translateZ(0) rotateX(18deg);opacity:1}100%{transform:perspective(600px) rotateX(0);opacity:1}}
@@ -135,7 +138,6 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
       <div id="qr"></div>
       <div id="code">····</div>
       <div id="tvStat">Verbinde …</div>
-      <button class="gold" id="bTon" hidden>Ton einschalten</button>
     </section>
     <section class="scr" id="sIntro" hidden></section>
     <section class="scr" id="sBild" hidden>
@@ -159,6 +161,8 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
     </section>
   </div>
   <div id="raumInfo" hidden></div>
+  <button id="bTon"></button>
+  <div id="hinweis" hidden></div>
   <button class="tvknopf" id="bRaum" hidden></button>
   <button class="tvknopf" id="bVoll">Vollbild</button>
 </div>
@@ -166,6 +170,8 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
 <div id="leit" hidden>
   <h1 class="titel"><span aria-hidden="true" id="lt0">Spielleitung</span><span id="lt1">Spielleitung</span></h1>
   <div class="sub" id="lStat" style="text-align:center">○ nicht verbunden</div>
+  <div id="lTon" hidden style="text-align:center;font-weight:800;border-radius:12px;padding:8px"></div>
+  <div id="lHinweis" class="karte" hidden style="border:2px solid #ffd23f;text-align:center;font-weight:700"></div>
 
   <div id="lCode" class="karte" hidden>
     <p>Den 4-stelligen Code vom Fernseher eintippen:</p>
@@ -179,13 +185,14 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
     <div class="sub">Rubriken</div><button id="bZufall">Zufall – 1 Bild aus jeder Rubrik</button><div class="g2" id="rubriken"></div>
     <div class="sub" id="anzahlTitel">Anzahl Bilder</div><div class="g3" id="anzahl"></div>
     <button class="gold" id="bStart" style="min-height:64px;font-size:22px">Spiel starten</button>
+    <button data-reset style="width:100%">Komplett neu starten</button>
   </div>
 
   <div id="lIntro" hidden><button class="gross" style="width:100%" data-cmd="weiter">Zum ersten Bild</button></div>
 
   <div id="lSpiel" hidden style="display:flex;flex-direction:column;gap:12px">
     <div class="karte"><div class="sub" id="lInfo"></div><div style="font-size:30px;font-weight:800" id="lName"></div></div>
-    <div class="g2"><button data-modus="countdown">Automatisch 30 s</button><button data-modus="selbst">Selbst aufdecken</button></div>
+    <div class="g2"><button data-modus="countdown">Automatisch</button><button data-modus="selbst">Selbst aufdecken</button></div>
     <div class="g2"><button data-art="kacheln">Kacheln</button><button data-art="zoom">Zoom</button></div>
     <div id="raster"></div>
     <button class="gross" id="bHaupt"></button>
@@ -198,7 +205,7 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
     <button data-cmd="abbrechen" id="bEndeSpiel" style="opacity:.6">Spiel beenden</button>
   </div>
 
-  <div id="lEnde" hidden><div class="karte" id="lErgebnis" style="font-size:22px;text-align:center"></div><p><button class="gross" style="width:100%" data-cmd="neu">Neues Spiel</button></p></div>
+  <div id="lEnde" hidden><div class="karte" id="lErgebnis" style="font-size:22px;text-align:center"></div><p><button class="gross" style="width:100%" data-cmd="neu">Neues Spiel</button></p><p><button data-reset style="width:100%">Komplett neu starten</button></p></div>
 </div>
 
 <script src="peerjs.min.js"></script>
@@ -232,7 +239,8 @@ function tv(){
 
   /* ---- Ton ---- */
   function ton(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ctx)ctx=new C();ctx.resume();
-    setTimeout(()=>{$("bTon").hidden=ctx.state==="running"},300)}
+    ctx.onstatechange=tonAnzeige;setTimeout(tonAnzeige,300)}
+  function tonAnzeige(){const an=!!ctx&&ctx.state==="running",k=$("bTon");S.ton=an;k.textContent=an?"🔊 Ton ist an":"🔇 Ton ist AUS – hier klicken";k.classList.toggle("aus",!an);sende()}
   function tone(f,at,dur,type,vol){if(!ctx||ctx.state!=="running")return;const t=ctx.currentTime+.05+at,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dur)}
   function jingle(){
@@ -241,7 +249,7 @@ function tv(){
     [392,494,587,784].forEach(f=>tone(f,3.8,1.4,"sawtooth",.07));
   }
   const fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.35,"sawtooth",.08));
-  $("bTon").onclick=ton;ton();
+  $("bTon").onclick=()=>{ton();setTimeout(()=>{tone(784,0,.2,"sine",.2);tone(1047,.2,.35,"sine",.2)},350)};ton();setTimeout(tonAnzeige,0);
   stage.addEventListener("click",ton);
 
   /* ---- Intro ---- */
@@ -269,18 +277,30 @@ function tv(){
     if(S.modus==="countdown")return Math.ceil(Math.max(0,30-S.zeit)/3)*10;
     return S.art==="kacheln"?Math.max(10,100-S.offen.length*5):Math.max(10,100-S.stufe*10);
   }
-  function ladeBild(){
+  // Zoom beginnt nur an Stellen, an denen etwas zu sehen ist (nicht auf leerem Hintergrund)
+  function fokusSuchen(img){
+    try{
+      const W=300,H=Math.max(1,Math.round(W*img.naturalHeight/img.naturalWidth)),c=document.createElement("canvas");c.width=W;c.height=H;
+      const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,W,H);
+      const k=Array.from({length:60},()=>{const fx=.2+Math.random()*.6,fy=.2+Math.random()*.6,d=x.getImageData(Math.floor(fx*.9*W),Math.floor(fy*.9*H),Math.ceil(W*.1),Math.ceil(H*.1)).data;
+        let a=0,q=0,n=d.length/4;for(let i=0;i<d.length;i+=4){const g=.3*d[i]+.59*d[i+1]+.11*d[i+2];a+=g;q+=g*g}
+        return {p:[fx,fy],s:Math.sqrt(Math.max(0,q/n-(a/n)**2))}}).sort((a,b)=>b.s-a.s);
+      const gut=k.filter(e=>e.s>=22);
+      return mische(gut.length>=8?gut:k.slice(0,8))[0].p;
+    }catch(e){return [.5,.5]}
+  }
+  function ladeBild(alt){
     const b=bild(),f=$("foto");
     Object.assign(S,{offen:[],stufe:0,zeit:0,laeuft:false,geloest:false,sieger:null,bereit:false});
     stoppUhr();
-    reihenfolge=mische([...Array(24).keys()]);fokus=[.25+Math.random()*.5,.25+Math.random()*.5];
+    reihenfolge=mische([...Array(24).keys()]);fokus=[.5,.5];
     const s=Math.min(810/b.w,540/b.h),w=Math.round(b.w*s),h=Math.round(b.h*s);
     Object.assign($("fenster").style,{width:w+"px",height:h+"px",left:(810-w)/2+"px",top:(540-h)/2+"px",visibility:"hidden"});
     $("hinten").style.visibility="hidden";
     const [sp,ze]=raster(),k=$("kacheln");
     k.style.gridTemplateColumns="repeat("+sp+",1fr)";k.style.gridTemplateRows="repeat("+ze+",1fr)";
     k.innerHTML=Array.from({length:24},(_,i)=>"<div>"+(i+1)+"</div>").join("");
-    const fertig=()=>{if(bild()!==b)return;S.bereit=true;$("fenster").style.visibility="";$("hinten").style.visibility="";zeige();autoStart()};
+    const fertig=()=>{if(bild()!==b)return;fokus=alt&&alt.fokus||fokusSuchen(f);S.bereit=true;$("fenster").style.visibility="";$("hinten").style.visibility="";zeige();autoStart()};
     f.onload=fertig;
     f.onerror=()=>{if(bild()!==b)return;S.runde.splice(S.i,1);if(S.i>=S.runde.length)ende();else ladeBild();zeige()};
     f.removeAttribute("src");f.src=b.f;$("hinten").src=b.f;
@@ -293,6 +313,19 @@ function tv(){
   }
   // Modus und Art sind nur am Anfang eines Bildes wählbar
   const wahlOffen=()=>!S.geloest&&S.zeit<=6&&!S.offen.length&&!S.stufe;
+  const merken=()=>{if(S.phase==="intro"||S.phase==="bild")lsSet("ad_spiel",{namen:S.namen,stand:S.stand,runde:S.runde.map(b=>b.f),i:S.i,modus:S.modus,art:S.art,offen:S.offen,stufe:S.stufe,zeit:S.zeit,geloest:S.geloest,sieger:S.sieger,wert:S.wert,reihenfolge,fokus:S.bereit?fokus:null})};
+  const vergessen=()=>lsSet("ad_spiel",null);
+  const gemerkt=lsGet("ad_spiel",null);
+  function fortsetzen(a){
+    if(!a||S.phase!=="warte")return;
+    const runde=(a.runde||[]).map(f=>BILDER.find(b=>b.f===f));
+    if(!runde.length||runde.some(b=>!b)||!runde[a.i])return;
+    Object.assign(S,{namen:a.namen,stand:a.stand,runde,i:a.i,modus:a.modus,art:a.art,phase:"bild"});
+    ladeBild(a);
+    Object.assign(S,{offen:a.offen,stufe:a.stufe,zeit:a.zeit,geloest:a.geloest,sieger:a.sieger,wert:a.wert});reihenfolge=a.reihenfolge;
+  }
+  let hinweisTimer=0;
+  function hinweis(t){const h=$("hinweis");h.textContent=t;h.hidden=false;clearTimeout(hinweisTimer);hinweisTimer=setTimeout(()=>h.hidden=true,8000)}
   function start(cfg){
     const wahl=cfg.zufall?BILDER:BILDER.filter(b=>cfg.rubriken.includes(b.k));
     if(!wahl.length)return;
@@ -309,7 +342,7 @@ function tv(){
     clearTimeout(introTimer);introTimer=setTimeout(erstes,7000);
   }
   function erstes(){if(S.phase!=="intro")return;clearTimeout(introTimer);S.phase="bild";ladeBild();zeige()}
-  function ende(){stoppUhr();S.phase="ende";fanfare()}
+  function ende(){vergessen();stoppUhr();S.phase="ende";fanfare()}
   function stoppUhr(){clearInterval(ticker);ticker=null;S.laeuft=false}
   function loese(team){
     if(S.geloest)return;
@@ -318,7 +351,9 @@ function tv(){
   }
   function cmd(m){
     if(m.c==="start"){if(S.phase==="warte"||S.phase==="ende")start(m.cfg);return}
-    if(m.c==="neu"||m.c==="abbrechen"){stoppUhr();clearTimeout(introTimer);S.phase="warte";return}
+    if(m.c==="neu"||m.c==="abbrechen"){vergessen();stoppUhr();clearTimeout(introTimer);S.phase="warte";return}
+    if(m.c==="reset"){vergessen();lsSet("ad_gesehen",[]);stoppUhr();clearTimeout(introTimer);Object.assign(S,{phase:"warte",stand:[0,0],namen:["Team 1","Team 2"],runde:[],i:0,modus:"countdown",art:"kacheln"});
+      hinweis("Komplett neu gestartet – alle "+BILDER.length+" Bilder sind wieder in der Auswahl");return}
     if(S.phase==="intro"){if(m.c==="weiter")erstes();return}
     if(S.phase!=="bild")return;
     if(m.c==="modus"||m.c==="art"){
@@ -349,7 +384,7 @@ function tv(){
         S.zeit=Math.min(30,(performance.now()-t0)/1000);
         const sek=Math.ceil(30-S.zeit);
         if(sek!==letzteSek){letzteSek=sek;if(sek<=5&&sek>0)tone(880,0,.12,"square",.08)}
-        if(S.zeit>=30){stoppUhr();tone(220,0,.7,"sawtooth",.15)}
+        if(S.zeit>=30){loese(null);tone(220,0,.7,"sawtooth",.15)}
         zeige();
       },100);
     }
@@ -379,7 +414,7 @@ function tv(){
       f.style.transform="scale("+Math.max(zoom,1+blur/250).toFixed(3)+")";
       const l=$("loesung");l.hidden=!S.geloest;
       if(S.geloest){l.querySelector("b").textContent=b.n;
-        l.querySelector("span").textContent=S.sieger?"+"+S.sieger.p+" für "+S.namen[S.sieger.team]:"";
+        l.querySelector("span").textContent=S.sieger?"+"+S.sieger.p+" für "+S.namen[S.sieger.team]:S.wert===0?"Zeit abgelaufen":"";
         l.querySelector("small").textContent="Foto: "+b.u+" · "+b.l+" · Wikimedia Commons (verkleinert)"}
     }
     if(P==="ende"){
@@ -387,13 +422,13 @@ function tv(){
       $("sEnde").querySelectorAll(".titel span").forEach(s=>s.textContent=t);
       $("sEnde").querySelectorAll(".team").forEach((e,i)=>{e.querySelector("span").textContent=S.namen[i];e.querySelector("b").textContent=S.stand[i];e.classList.toggle("win",S.stand[i]===Math.max(a,c))});
     }
-    sende();
+    merken();sende();
   }
   function nachricht(){
-    const b=bild(),m={t:"zustand",phase:S.phase,namen:S.namen,stand:S.stand,rubriken:{}};
+    const b=bild(),m={t:"zustand",ton:!!S.ton,phase:S.phase,namen:S.namen,stand:S.stand,rubriken:{}};
     for(const x of BILDER)m.rubriken[x.k]=(m.rubriken[x.k]||0)+1;
     if(S.phase==="bild"&&b){const [sp]=raster();
-      Object.assign(m,{i:S.i,n:S.runde.length,name:b.n,rubrik:b.k,modus:S.modus,art:S.art,offen:S.offen,spalten:sp,punkte:punkte(),sek:Math.ceil(30-S.zeit),laeuft:S.laeuft,zeit0:S.zeit===0,wahlOffen:wahlOffen(),stufe:S.stufe,geloest:S.geloest,gewertet:!!S.sieger,bereit:S.bereit})}
+      Object.assign(m,{i:S.i,n:S.runde.length,name:b.n,rubrik:b.k,modus:S.modus,art:S.art,offen:S.offen,spalten:sp,punkte:punkte(),sek:Math.ceil(30-S.zeit),laeuft:S.laeuft,zeit0:S.zeit===0,wahlOffen:wahlOffen(),stufe:S.stufe,geloest:S.geloest,zeitAus:S.geloest&&S.wert===0,gewertet:!!S.sieger,bereit:S.bereit})}
     return m;
   }
   function sende(an){
@@ -439,7 +474,7 @@ function tv(){
   paint();verbinden();zeige();
 
   bilderDa.then(async()=>{
-    bereitText();zeige();sende(null);
+    bereitText();fortsetzen(gemerkt);zeige();sende(null);
     // alle Bilder einmal holen, damit sie im Speicher liegen
     if("serviceWorker" in navigator){
       await navigator.serviceWorker.ready;let n=0;
@@ -452,7 +487,7 @@ function tv(){
 /* ================= Spielleitung ================= */
 function leitung(){
   $("leit").hidden=false;wachHalten();
-  let code=new URLSearchParams(location.search).get("r")||lsGet("ad_join",""),peer=null,conn=null,last=0,Z=null,gen=0;
+  let code=new URLSearchParams(location.search).get("r")||lsGet("ad_join",""),peer=null,conn=null,last=0,Z=null,gen=0,sperre=0;
   const titel=t=>{$("lt0").textContent=t;$("lt1").textContent=t};
   const send=(c,extra)=>{if(conn&&conn.open)conn.send(Object.assign({t:"cmd",c,i:Z&&Z.i},extra))};
   const cfg=lsGet("ad_cfg",{namen:["",""],rubriken:null,anzahl:10});
@@ -477,6 +512,8 @@ function leitung(){
     const da=conn&&conn.open;
     $("lStat").textContent=da?"● verbunden mit Fernseher "+code:code?"○ verbinde mit "+code+" …":"○ nicht verbunden";
     $("lCode").hidden=!!da;
+    const lt=$("lTon");lt.hidden=!(da&&Z);
+    if(da&&Z){lt.textContent=Z.ton?"🔊 Ton am Fernseher ist an":"🔇 Ton am Fernseher ist AUS – dort einmal klicken";lt.style.background=Z.ton?"#3ddc84":"#ff5c5c";lt.style.color=Z.ton?"#06210f":"#fff"}
     const P=da&&Z?Z.phase:"";
     $("lSetup").hidden=P!=="warte";$("lIntro").hidden=P!=="intro";$("lSpiel").hidden=P!=="bild";$("lEnde").hidden=P!=="ende";
     titel(P==="warte"?"Wer spielt?":"Spielleitung");
@@ -497,9 +534,10 @@ function leitung(){
     const h=$("bHaupt");h.hidden=Z.geloest;
     if(Z.modus==="countdown"){h.textContent=Z.laeuft?"Erraten!":Z.sek<=0?"Zeit abgelaufen":Z.zeit0?"Startet gleich …":"Falsch – weiter aufdecken ("+Z.sek+" s)";h.disabled=!Z.bereit||Z.sek<=0}
     else{h.textContent=Z.art==="kacheln"?"Zufällige Kachel":Z.art==="unscharf"?"Schärfer stellen":"Weiter rauszoomen";h.disabled=!Z.bereit||(Z.art==="kacheln"?Z.offen.length>=24:Z.stufe>=10)}
-    h.onclick=()=>send(Z.modus==="countdown"?"countdown":"mehr");
-    $("lPunkte").textContent=Z.geloest?"Aufgelöst":"Aktuell "+Z.punkte+" Punkte"+(Z.modus==="countdown"?" · "+Z.sek+" s":"");
-    document.querySelectorAll(".tb").forEach(b=>{const t=+b.dataset.team;b.textContent=Z.namen[t]+" ("+Z.stand[t]+")";b.disabled=!Z.bereit||Z.gewertet});
+    if(Date.now()<sperre)h.disabled=true;
+    h.onclick=()=>{if(Z.modus!=="countdown")return send("mehr");sperre=Date.now()+1000;h.disabled=true;send("countdown");setTimeout(zeige,1050)};
+    $("lPunkte").textContent=Z.zeitAus?"Zeit abgelaufen – aufgelöst":Z.geloest?"Aufgelöst":"Aktuell "+Z.punkte+" Punkte"+(Z.modus==="countdown"?" · "+Z.sek+" s":"");
+    document.querySelectorAll(".tb").forEach(b=>{const t=+b.dataset.team;b.textContent=Z.namen[t]+" ("+Z.stand[t]+")";b.disabled=!Z.bereit||Z.gewertet||Z.zeitAus});
     $("bAlles").hidden=Z.geloest;$("bZurueck").hidden=!Z.gewertet;
     $("bWeiter").textContent=Z.i+1>=Z.n?"Zum Ergebnis":Z.geloest?"Nächstes Bild":"Bild überspringen";
     $("bWeiter").className=Z.geloest?"gold":"";
@@ -510,6 +548,13 @@ function leitung(){
   document.querySelectorAll("[data-modus]").forEach(b=>b.onclick=()=>send("modus",{v:b.dataset.modus}));
   document.querySelectorAll("[data-art]").forEach(b=>b.onclick=()=>send("art",{v:b.dataset.art}));
 
+  document.querySelectorAll("[data-reset]").forEach(b=>b.onclick=()=>{
+    if(!conn||!conn.open||!confirm("Komplett neu starten? Punkte, Teamnamen und Rubrikenauswahl werden gelöscht. Alle Bilder sind danach wieder in der Auswahl."))return;
+    Object.assign(cfg,{namen:["",""],rubriken:null,anzahl:10,zufall:false});lsSet("ad_cfg",cfg);$("n0").value=$("n1").value="";letzte="";
+    send("reset");
+    const h=$("lHinweis");h.textContent="Komplett neu gestartet – alle Bilder sind wieder in der Auswahl.";h.hidden=false;setTimeout(()=>h.hidden=true,8000);
+    window.scrollTo(0,0);
+  });
   let versuchSeit=0;
   function verbinden(){
     const g=++gen;conn=null;Z=null;versuchSeit=Date.now();
