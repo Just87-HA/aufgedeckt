@@ -186,7 +186,7 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
   <div id="lSpiel" hidden style="display:flex;flex-direction:column;gap:12px">
     <div class="karte"><div class="sub" id="lInfo"></div><div style="font-size:30px;font-weight:800" id="lName"></div></div>
     <div class="g2"><button data-modus="countdown">Automatisch 30 s</button><button data-modus="selbst">Selbst aufdecken</button></div>
-    <div class="g3"><button data-art="kacheln">Kacheln</button><button data-art="unscharf">Unscharf</button><button data-art="zoom">Zoom</button></div>
+    <div class="g2"><button data-art="kacheln">Kacheln</button><button data-art="zoom">Zoom</button></div>
     <div id="raster"></div>
     <button class="gross" id="bHaupt"></button>
     <div class="sub" style="text-align:center" id="lPunkte"></div>
@@ -324,7 +324,7 @@ function tv(){
     if(m.c==="modus"||m.c==="art"){
       if(!wahlOffen())return;
       if(m.c==="modus"&&["selbst","countdown"].includes(m.v)&&m.v!==S.modus){S.modus=m.v;stoppUhr();S.zeit=0;if(S.bereit)autoStart()}
-      if(m.c==="art"&&["kacheln","unscharf","zoom"].includes(m.v))S.art=m.v;
+      if(m.c==="art"&&["kacheln","zoom"].includes(m.v))S.art=m.v;
       return}
     if(m.c==="weiter"){if(m.i!==S.i)return;S.i++;if(S.i>=S.runde.length)ende();else ladeBild();return}
     if(m.c==="zurueck"){if(S.sieger){S.stand[S.sieger.team]-=S.sieger.p;S.sieger=null}return}
@@ -373,7 +373,7 @@ function tv(){
       [...k.children].forEach((d,i)=>d.classList.toggle("offen",offen.includes(i)));
       let blur=0,zoom=1;
       if(!auf&&S.art==="unscharf")blur=55*Math.pow(1-p,1.7);
-      if(!auf&&S.art==="zoom")zoom=1+9*Math.pow(1-p,2);
+      if(!auf&&S.art==="zoom")zoom=1+9*Math.pow(Math.max(0,1-p*1.4),2);
       f.style.filter=blur>.3?"blur("+blur.toFixed(1)+"px)":"";
       f.style.transformOrigin=fokus[0]*100+"% "+fokus[1]*100+"%";
       f.style.transform="scale("+Math.max(zoom,1+blur/250).toFixed(3)+")";
