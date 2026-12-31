@@ -1,6 +1,6 @@
 # Aufgedeckt!
 
-Bilderrätsel für zwei Teams. Ein Gerät am Fernseher zeigt das Spiel und einen QR-Code, ein Handy ist die Spielleitung.
+Bilderrätsel für zwei Teams. Ein Gerät am Fernseher zeigt das Spiel und einen QR-Code, ein Handy ist die Spielleitung. Weitere Handys können als Buzzer mitspielen, auch ohne Spielleitung.
 
 Spielen: https://just87-ha.github.io/aufgedeckt/
 
