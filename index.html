@@ -196,6 +196,7 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
   </div>
   <div id="mWarte" hidden style="display:flex;flex-direction:column;gap:12px">
     <div class="karte" id="mListe"></div>
+    <button id="mAendern">Name oder Team ändern</button>
     <div id="mLeitung" class="sub">Die Spielleitung startet das Spiel.</div>
     <div id="mSetup" hidden style="display:flex;flex-direction:column;gap:10px">
       <div class="sub">Ohne Spielleitung: Eine Person wählt aus und startet.</div>
@@ -758,7 +759,9 @@ function mitspieler(){
   $("mfName").value=ich.name;
   const teamKnoepfe=()=>document.querySelectorAll("[data-mteam]").forEach(b=>{b.className=+b.dataset.mteam===ich.team?"on":"";b.onclick=()=>{ich.team=+b.dataset.mteam;teamKnoepfe()}});
   teamKnoepfe();
-  $("mDabei").onclick=()=>{const n=$("mfName").value.trim();if(!n){$("mfName").focus();return}ich.name=n;lsSet("ad_ich",ich);dabei=true;hallo();zeige()};
+  $("mDabei").onclick=()=>{const n=$("mfName").value.trim();if(!n){$("mfName").focus();return}ich.name=n;lsSet("ad_ich",ich);dabei=true;aendern=false;hallo();zeige()};
+  let aendern=false;
+  $("mAendern").onclick=()=>{aendern=true;zeige()};
   $("buzzer").onclick=()=>cmd("buzz");
   $("mWeiter").onclick=()=>{weiterAb=Date.now()+1500;cmd("weiter")};
   $("mNeu").onclick=()=>cmd("neu");
@@ -782,8 +785,9 @@ function mitspieler(){
     $("mStat").textContent=offen?"● verbunden mit Fernseher "+code:code?"○ verbinde mit "+code+" …":"○ nicht verbunden";
     $("mCode").hidden=!!offen;
     const ichDa=offen&&Z&&Z.spieler.find(x=>x.id===pid);
-    $("mName").hidden=!(offen&&Z&&!ichDa);
-    const P=ichDa?Z.phase:"";
+    $("mName").hidden=!(offen&&Z&&(!ichDa||aendern));
+    if(Z&&Z.phase!=="warte")aendern=false;
+    const P=ichDa&&!aendern?Z.phase:"";
     $("mWarte").hidden=!(P==="warte"||P==="intro");$("mSpiel").hidden=P!=="bild";$("mEnde").hidden=P!=="ende";
     if(P==="warte"||P==="intro"){
       $("mListe").textContent=P==="intro"?"Gleich geht es los …":"Dabei: "+Z.spieler.map(x=>x.name).join(" · ");
