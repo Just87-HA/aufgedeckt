@@ -1,1 +1,0 @@
-Musikinstrumente: Gitarre (wiki-en:Acoustic guitar): KeyError('pageimage')

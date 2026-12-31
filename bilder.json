@@ -1152,12 +1152,12 @@
 {
 "k": "Essen",
 "n": "Spaghetti",
-"f": "bilder/fde358b0bde8.jpg",
-"w": 825,
-"h": 1100,
-"u": "Nnaluci",
-"l": "CC BY-SA 3.0",
-"quelle": "https://commons.wikimedia.org/wiki/File:Spaghettoni.jpg"
+"f": "bilder/4a7ee0f22815.jpg",
+"w": 1400,
+"h": 933,
+"u": "Benreis",
+"l": "CC BY 3.0",
+"quelle": "https://commons.wikimedia.org/wiki/File:Spaghetti%20al%20Pomodoro.JPG"
 },
 {
 "k": "Essen",
@@ -1222,12 +1222,12 @@
 {
 "k": "Essen",
 "n": "Sauerkraut",
-"f": "bilder/f083f567ae8d.jpg",
-"w": 1400,
-"h": 1067,
-"u": "Annakareninerussie",
-"l": "CC BY-SA 4.0",
-"quelle": "https://commons.wikimedia.org/wiki/File:Fourchette_avec_choucroute.jpg"
+"f": "bilder/1baecc81a301.jpg",
+"w": 1100,
+"h": 1100,
+"u": "Daderot",
+"l": "CC0",
+"quelle": "https://commons.wikimedia.org/wiki/File:Sauerkraut%20with%20juniper%20berries%2C%20curry%20powder%2C%20and%20black%20pepper%20-%20Massachusetts.jpg"
 },
 {
 "k": "Essen",
@@ -1402,12 +1402,12 @@
 {
 "k": "Motorsport & Fahrzeuge",
 "n": "Boxenstopp",
-"f": "bilder/70b5a1dc719a.jpg",
+"f": "bilder/f748a202bb7b.jpg",
 "w": 1400,
 "h": 933,
-"u": "Rick Dikeman",
-"l": "CC BY-SA 3.0",
-"quelle": "https://commons.wikimedia.org/wiki/File:Ims2.jpg"
+"u": "Jane Belinda Smith from Peterborough, Cambridgeshire, England",
+"l": "CC BY 2.0",
+"quelle": "https://commons.wikimedia.org/wiki/File:Ferrari.pitstop.Spain.09.jpg"
 },
 {
 "k": "Motorsport & Fahrzeuge",
@@ -1842,12 +1842,12 @@
 {
 "k": "Ganz nah",
 "n": "Fahrradkette",
-"f": "bilder/d02dc11a0486.jpg",
+"f": "bilder/36a15a08666e.jpg",
 "w": 1400,
 "h": 1050,
-"u": "Keanu @ no:wp",
+"u": "AndrewDressel",
 "l": "CC BY-SA 3.0",
-"quelle": "https://commons.wikimedia.org/wiki/File:Bicycle_chains.JPG"
+"quelle": "https://commons.wikimedia.org/wiki/File:KMC%20Bicycle%20Chain.jpg"
 },
 {
 "k": "Ganz nah",
@@ -1918,6 +1918,16 @@
 "u": "KMJ , alpha masking by Edokter",
 "l": "CC BY-SA 3.0",
 "quelle": "https://commons.wikimedia.org/wiki/File:Gluehlampe_01_KMJ.png"
+},
+{
+"k": "Musikinstrumente",
+"n": "Gitarre",
+"f": "bilder/3538ed16e737.jpg",
+"w": 435,
+"h": 1100,
+"u": "David Chavanel",
+"l": "CC BY-SA 3.0",
+"quelle": "https://commons.wikimedia.org/wiki/File:Classical%20Guitar.jpg"
 },
 {
 "k": "Musikinstrumente",
