@@ -98,7 +98,9 @@ a{color:#ffd23f}
 #wRechts .kopf2{font-size:15px;color:#c6cbf0}
 .chip{display:flex;align-items:center;gap:4px;border:2px solid #7f89d6;border-radius:12px;padding:2px 4px 2px 12px;font-size:18px;font-weight:700}
 .chip.da{border-color:#3ddc84}.chip button{min-height:32px!important;border-width:1px}
-#tvWeiter{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:9;min-height:36px;padding:4px 28px}
+#tvLeiste{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:9;display:flex;gap:12px}
+#tvLeiste button{min-height:36px;padding:4px 24px;white-space:nowrap}
+#tvPause{position:absolute;left:0;top:0;right:0;bottom:48px;z-index:8;background:#10143a;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;color:#ffd23f}
 /* Intro */
 #sIntro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px}
 @keyframes flip{0%{transform:perspective(600px) translateZ(260px) rotateX(-100deg);opacity:0}70%{transform:perspective(600px) translateZ(0) rotateX(18deg);opacity:1}100%{transform:perspective(600px) rotateX(0);opacity:1}}
@@ -205,7 +207,8 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
   <div id="raumInfo" hidden></div>
   <button id="bTon"></button>
   <div id="hinweis" hidden></div>
-  <button class="gold" id="tvWeiter" hidden></button>
+  <div id="tvPause" hidden>Pause</div>
+  <div id="tvLeiste"><button class="gold" id="tvWeiter" hidden></button><button id="tvHalt" hidden></button><button id="tvStopp" hidden></button></div>
   <button class="tvknopf" id="bRaum" hidden></button>
   <button class="tvknopf" id="bVoll">Vollbild</button>
 </div>
@@ -451,6 +454,10 @@ function tv(){
     }
     S.buzz={id:sp.id,bis:Date.now()+5000,rest:5,lief,wahl:!leiterDa()};
     tone(988,0,.15,"square",.2);tone(1319,.15,.3,"square",.2);
+    buzzTakt();
+  }
+  function buzzTakt(){
+    clearInterval(buzzUhr);
     buzzUhr=setInterval(()=>{
       if(!S.buzz)return;
       const rest=Math.max(0,Math.ceil((S.buzz.bis-Date.now())/1000));
@@ -458,6 +465,13 @@ function tv(){
       if(rest===0){tone(220,0,.5,"sawtooth",.15);if(S.buzz.wahl)falsch();}
       zeige();
     },100);
+  }
+  function pause(){
+    if(S.phase!=="bild")return;
+    if(!S.pause){S.pause=true;S.haltLief=S.laeuft;stoppUhr();clearInterval(buzzUhr);clearTimeout(autoTimer);return}
+    S.pause=false;
+    if(S.buzz){S.buzz.bis=Date.now()+S.buzz.rest*1000;buzzTakt()}
+    else if(S.haltLief)laufen();else if(S.bereit)autoStart();
   }
   function richtig(){const id=S.buzz&&S.buzz.id;if(!id)return;const p=punkte();buzzEnde();S.wert=p;stoppUhr();S.geloest=true;if(gib({id},p))fanfare()}
   function falsch(){
@@ -474,6 +488,8 @@ function tv(){
     if(team!==null&&gib(team,p))fanfare()
   }
   function cmd(m,c){
+    if(["start","neu","abbrechen","reset"].includes(m.c))S.pause=false;
+    else if(S.pause)return;
     if(c&&c.rolle!=="leitung"){
       // Mitspieler: buzzern und antworten immer, den Ablauf steuern nur ohne Spielleitung
       const sp=spieler(c.pid);if(!sp)return;
@@ -573,6 +589,9 @@ function tv(){
     // Ohne Spielleitung auch am Fernseher weiterklicken
     const w=$("tvWeiter");w.hidden=!(S.ohneLeitung&&!leiterDa()&&(P==="ende"||(P==="bild"&&S.geloest)));
     w.textContent=P==="ende"?"Neues Spiel":S.i+1>=S.runde.length?"Zum Ergebnis":"Nächstes Bild";
+    $("tvPause").hidden=!(S.pause&&P==="bild");
+    const h=$("tvHalt");h.hidden=!(P==="bild"&&(S.pause||!S.geloest));h.textContent=S.pause?"▶ Weiter spielen":"⏸ Pause";
+    const st=$("tvStopp");st.hidden=!(P==="intro"||P==="bild");st.textContent=Date.now()<stoppBis?"Wirklich beenden? Nochmal klicken":"Spiel beenden";
     merken();sende();
   }
   // Mitspieler bekommen die Lösung erst nach dem Auflösen, die vier Begriffe nur, wer gebuzzert hat
@@ -582,11 +601,11 @@ function tv(){
       spieler:S.spieler.map(x=>({id:x.id,name:x.name,team:x.team,pkt:x.pkt,da:da(x),dabei:!!x.dabei})),rubriken:{}};
     for(const x of BILDER)m.rubriken[x.k]=(m.rubriken[x.k]||0)+1;
     if(S.phase==="bild"&&b){const [sp]=raster(),dran=S.buzz&&spieler(S.buzz.id);
-      Object.assign(m,{i:S.i,n:S.runde.length,rubrik:b.k,modus:S.modus,art:S.art,punkte:punkte(),sek:Math.ceil(30-S.zeit),laeuft:S.laeuft,geloest:S.geloest,zeitAus:S.geloest&&S.wert===0,gewertet:!!S.sieger,bereit:S.bereit,
+      Object.assign(m,{i:S.i,n:S.runde.length,rubrik:b.k,modus:S.modus,art:S.art,punkte:punkte(),sek:Math.ceil(30-S.zeit),laeuft:S.laeuft,geloest:S.geloest,zeitAus:S.geloest&&S.wert===0,gewertet:!!S.sieger,bereit:S.bereit&&!S.pause,pause:!!S.pause,
         grund:S.grund,sieger:S.sieger,gesperrt:S.gesperrt,buzz:dran?{id:dran.id,name:dran.name,rest:S.buzz.rest,wahl:S.buzz.wahl}:null});
       if(chef||S.geloest)m.name=b.n;
       if(chef)Object.assign(m,{offen:S.offen,spalten:sp,zeit0:S.zeit===0,wahlOffen:wahlOffen(),stufe:S.stufe});
-      if(dran&&S.buzz.wahl&&c.pid===dran.id)m.optionen=S.optionen;
+      if(dran&&S.buzz.wahl&&!S.pause&&c.pid===dran.id)m.optionen=S.optionen;
     }
     return m;
   }
@@ -672,9 +691,16 @@ function tv(){
     Object.assign(tc,{rubriken:null,anzahl:10,zufall:false,namen:["",""]});$("tn0").value=$("tn1").value="";lsSet("ad_tvcfg",tc);
     S.spieler=[];conns.forEach(k=>k.pid=null);merkeSpieler();cmd({c:"reset"});tSig="";zeige();
   };
+  let stoppBis=0;
+  $("tvHalt").onclick=e=>{e.target.blur();pause();zeige()};
+  $("tvStopp").onclick=()=>{
+    if(Date.now()<stoppBis){stoppBis=0;cmd({c:"abbrechen"})}else{stoppBis=Date.now()+4000;setTimeout(zeige,4100)}
+    zeige();
+  };
+  addEventListener("keydown",e=>{if(e.code==="Space"&&!e.repeat&&S.phase==="bild"&&e.target.tagName!=="INPUT"&&(S.pause||!S.geloest)){e.preventDefault();pause();zeige()}});
   $("tvWeiter").onclick=()=>{cmd(S.phase==="ende"?{c:"neu"}:{c:"weiter",i:S.i});zeige()};
   // Ohne Spielleitung darf das Aufdecken nie stehen bleiben (z. B. nach F5 während jemand antwortet)
-  setInterval(()=>{if(S.ohneLeitung&&!leiterDa()&&S.phase==="bild"&&S.bereit&&S.modus==="countdown"&&!S.laeuft&&!S.buzz&&!S.geloest&&(S.zeit>0||S.gesperrt.length)&&S.spieler.some(da)){laufen();zeige()}},2000);
+  setInterval(()=>{if(!S.pause&&S.ohneLeitung&&!leiterDa()&&S.phase==="bild"&&S.bereit&&S.modus==="countdown"&&!S.laeuft&&!S.buzz&&!S.geloest&&(S.zeit>0||S.gesperrt.length)&&S.spieler.some(da)){laufen();zeige()}},2000);
   let speicher="";
   function bereitText(){
     status(!BILDER.length?"Noch keine Bilder vorhanden – bitte in ein paar Minuten neu laden.":
@@ -855,6 +881,7 @@ function mitspieler(){
     else if(bz&&bz.id===ichDa.id)t=bz.wahl?"Was ist das? Noch "+bz.rest+" s":"Du bist dran! Sag die Antwort laut. "+(bz.rest||"")
     else if(bz)t=bz.name+" antwortet …";
     else if(zu)t="Leider falsch – beim nächsten Bild wieder.";
+    if(Z.pause)t="Pause";
     $("mText").textContent=t;
     const w=$("mWeiter");w.hidden=!(Z.geloest&&Z.ohne);w.textContent=Z.i+1>=Z.n?"Zum Ergebnis":"Nächstes Bild";
   }
