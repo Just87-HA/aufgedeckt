@@ -87,6 +87,18 @@ a{color:#ffd23f}
 #buzzer{align-self:center;width:250px;height:250px;border-radius:50%;border:8px solid #ff9a9a;background:#e02b2b;font-size:34px;font-weight:800}
 #buzzer:active{transform:scale(.95)}
 #optionen button{width:100%;min-height:68px;font-size:21px;margin-bottom:10px}
+/* Einstellungen am Fernseher */
+#sWarte{display:grid;grid-template-columns:430px 1fr;gap:20px;padding:20px 24px 50px}
+#wLinks{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+#sWarte .titel{font-size:60px}
+#wRechts{display:flex;flex-direction:column;justify-content:center;gap:10px;background:rgba(10,14,44,.75);border-radius:18px;padding:16px 20px;min-width:0}
+#wRechts .zeile{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#wRechts button{min-height:40px;font-size:17px;padding:4px 14px}
+#wRechts input{min-height:40px;font-size:18px;width:230px}
+#wRechts .kopf2{font-size:15px;color:#c6cbf0}
+.chip{display:flex;align-items:center;gap:4px;border:2px solid #7f89d6;border-radius:12px;padding:2px 4px 2px 12px;font-size:18px;font-weight:700}
+.chip.da{border-color:#3ddc84}.chip button{min-height:32px!important;border-width:1px}
+#tvWeiter{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:9;min-height:36px;padding:4px 28px}
 /* Intro */
 #sIntro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px}
 @keyframes flip{0%{transform:perspective(600px) translateZ(260px) rotateX(-100deg);opacity:0}70%{transform:perspective(600px) translateZ(0) rotateX(18deg);opacity:1}100%{transform:perspective(600px) rotateX(0);opacity:1}}
@@ -148,11 +160,23 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
 <div id="tv" hidden>
   <div id="stage">
     <section class="scr" id="sWarte">
-      <h1 class="titel"><span aria-hidden="true">Aufgedeckt!</span><span>Aufgedeckt!</span></h1>
-      <div id="qr"></div>
-      <div id="code">····</div>
-      <div id="tvStat">Verbinde …</div>
-      <div id="tvSpieler"></div>
+      <div id="wLinks">
+        <h1 class="titel"><span aria-hidden="true">Aufgedeckt!</span><span>Aufgedeckt!</span></h1>
+        <div id="qr"></div>
+        <div id="code">····</div>
+        <div id="tvStat">Verbinde …</div>
+      </div>
+      <div id="wRechts">
+        <div class="zeile"><button data-tw="einzel">Jeder für sich</button><button data-tw="teams">Zwei Teams</button><span style="width:20px"></span><button data-ta="kacheln">Kacheln</button><button data-ta="zoom">Zoom</button></div>
+        <div class="kopf2">Namen der Mitspieler (grün = Handy verbunden)</div>
+        <div class="zeile"><input id="tName" maxlength="14" placeholder="Name eingeben" autocomplete="off"><button id="tDazu">Hinzufügen</button></div>
+        <div class="zeile" id="tChips"></div>
+        <div class="zeile" id="tTeams"><input id="tn0" maxlength="18" placeholder="Name Team 1" style="border-color:#ff8a5c"><input id="tn1" maxlength="18" placeholder="Name Team 2" style="border-color:#5cc8ff"></div>
+        <div class="kopf2">Bilder</div>
+        <div class="zeile" id="tRubriken"></div>
+        <div class="zeile" id="tAnzahl"></div>
+        <div class="zeile"><button class="gold" id="tStart" style="font-size:22px;padding:8px 40px">Spiel starten</button><button id="tReset">Komplett neu starten</button><span class="kopf2" id="tFehlt"></span></div>
+      </div>
     </section>
     <section class="scr" id="sIntro" hidden></section>
     <section class="scr" id="sBild" hidden>
@@ -181,6 +205,7 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
   <div id="raumInfo" hidden></div>
   <button id="bTon"></button>
   <div id="hinweis" hidden></div>
+  <button class="gold" id="tvWeiter" hidden></button>
   <button class="tvknopf" id="bRaum" hidden></button>
   <button class="tvknopf" id="bVoll">Vollbild</button>
 </div>
@@ -190,22 +215,16 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
   <div class="sub" id="mStat">○ nicht verbunden</div>
   <div id="mCode" class="karte" hidden><p>Den 4-stelligen Code vom Fernseher eintippen:</p><input id="mfCode" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Raumcode"><p><button class="gold" id="mJoin" style="width:100%">Verbinden</button></p></div>
   <div id="mName" hidden style="display:flex;flex-direction:column;gap:12px">
-    <label class="feld">Dein Name<input id="mfName" maxlength="14" autocomplete="off"></label>
-    <div class="sub">Dein Team (zählt nur beim Spiel „Zwei Teams“)</div><div class="g2"><button data-mteam="0">Team 1</button><button data-mteam="1">Team 2</button></div>
+    <div style="font-size:22px;font-weight:800">Wer bist du?</div>
+    <div class="g2" id="mWahl"></div>
+    <label class="feld">Dein Name fehlt? Hier eintragen<input id="mfName" maxlength="14" autocomplete="off"></label>
+    <div class="sub">Team (nur beim Spiel „Zwei Teams“)</div><div class="g2"><button data-mteam="0">Team 1</button><button data-mteam="1">Team 2</button></div>
     <button class="gold" id="mDabei" style="min-height:64px;font-size:22px">Mitmachen</button>
   </div>
   <div id="mWarte" hidden style="display:flex;flex-direction:column;gap:12px">
     <div class="karte" id="mListe"></div>
-    <button id="mAendern">Name oder Team ändern</button>
-    <div id="mLeitung" class="sub">Die Spielleitung startet das Spiel.</div>
-    <div id="mSetup" hidden style="display:flex;flex-direction:column;gap:10px">
-      <div class="sub">Ohne Spielleitung: Eine Person wählt aus und startet.</div>
-      <div class="g2"><button data-mw="einzel">Jeder für sich</button><button data-mw="teams">Zwei Teams</button></div>
-      <div class="g2"><button data-ma="kacheln">Kacheln</button><button data-ma="zoom">Zoom</button></div>
-      <button id="mMix">Mix aus allen Bildern</button><div class="g2" id="mRubriken"></div>
-      <div class="g3" id="mAnzahl"></div>
-      <button class="gold" id="mStart" style="min-height:64px;font-size:22px">Spiel starten</button>
-    </div>
+    <button id="mAendern">Anderen Namen wählen</button>
+    <div id="mLeitung" class="sub"></div>
   </div>
   <div id="mSpiel" hidden style="display:flex;flex-direction:column;gap:14px">
     <div class="sub" id="mInfo"></div>
@@ -321,7 +340,7 @@ function tv(){
       '<h1 id="logo" aria-label="Aufgedeckt!">'+[..."AUFGEDECKT!"].map((ch,i)=>'<span aria-hidden="true" style="animation-delay:'+(.3+i*.14)+'s"><span>'+ch+'</span><span style="animation-delay:'+(2.4+i*.07)+'s">'+ch+'</span></span>').join("")+'</h1>'+
       '<div id="vs"><div></div><em>gegen</em><div></div></div><div id="blitz"></div>';
     const d=$("vs").querySelectorAll("div");d[0].textContent=S.namen[0];d[1].textContent=S.namen[1];
-    if(S.wertung==="einzel"){d[0].textContent=S.spieler.map(x=>x.name).join(" · ");d[1].remove();$("vs").querySelector("em").remove()}
+    if(S.wertung==="einzel"){d[0].textContent=S.spieler.filter(x=>x.dabei).map(x=>x.name).join(" · ");d[1].remove();$("vs").querySelector("em").remove()}
     jingle();
   }
 
@@ -390,8 +409,8 @@ function tv(){
     const wahl=cfg.zufall?BILDER:BILDER.filter(b=>cfg.rubriken.includes(b.k));
     if(!wahl.length)return;
     const einzel=cfg.wertung==="einzel";
-    S.spieler=S.spieler.filter(da);
-    if(einzel&&!S.spieler.length)return;
+    if(einzel&&!S.spieler.some(da))return;
+    S.spieler.forEach(x=>x.dabei=da(x));
     S.wertung=einzel?"einzel":"teams";S.spieler.forEach(x=>x.pkt=0);merkeSpieler();
     S.ohneLeitung=!leiterDa();
     if(S.ohneLeitung){S.modus="countdown";S.art=cfg.art==="zoom"?"zoom":"kacheln"}
@@ -520,7 +539,7 @@ function tv(){
       $("nr").textContent="Aufgedeckt! · Bild "+(S.i+1)+" von "+S.runde.length;$("rubrik").textContent=b.k;
       const einzel=S.wertung==="einzel",dran=S.buzz&&spieler(S.buzz.id);
       $("tvListe").innerHTML="";
-      if(einzel)S.spieler.slice(0,8).forEach((x,n)=>{const e=document.createElement("div");e.className="sp"+(dran===x?" dran":"")+(S.gesperrt.includes(x.id)?" zu":"")+(S.sieger&&S.sieger.id===x.id?" win":"");
+      if(einzel)S.spieler.filter(x=>x.dabei).slice(0,8).forEach((x,n)=>{const e=document.createElement("div");e.className="sp"+(dran===x?" dran":"")+(S.gesperrt.includes(x.id)?" zu":"")+(S.sieger&&S.sieger.id===x.id?" win":"");
         e.style.cssText=(n%2?"right":"left")+":40px;top:"+(140+Math.floor(n/2)*76)+"px";e.innerHTML="<span></span><b></b>";e.querySelector("span").textContent=x.name;e.querySelector("b").textContent=x.pkt;$("tvListe").append(e)});
       const tb=$("tvBuzz");tb.hidden=!dran;
       if(dran)tb.textContent=dran.name+(einzel?"":" ("+S.namen[dran.team]+")")+" ist dran – "+(S.buzz.rest||"Zeit um!");
@@ -543,21 +562,24 @@ function tv(){
         l.querySelector("small").textContent="Foto: "+b.u+" · "+b.l+" · Wikimedia Commons (verkleinert)"}
     }
     if(P==="ende"){
-      const [a,c]=S.stand,einzel=S.wertung==="einzel",rang=S.spieler.slice().sort((x,y)=>y.pkt-x.pkt);
+      const [a,c]=S.stand,einzel=S.wertung==="einzel",rang=S.spieler.filter(x=>x.dabei).sort((x,y)=>y.pkt-x.pkt);
       const t=einzel?(rang.length>1&&rang[0].pkt===rang[1].pkt?"Unentschieden!":"Sieger: "+(rang[0]?rang[0].name:"")):a===c?"Unentschieden!":"Sieger: "+S.namen[a>c?0:1];
       $("sEnde").querySelectorAll(".titel span").forEach(s=>s.textContent=t);
       $("sEnde").querySelector(".reihe").hidden=einzel;const ol=$("sEnde").querySelector("ol");ol.hidden=!einzel;ol.innerHTML="";
       if(einzel)rang.slice(0,8).forEach((x,n)=>{const li=document.createElement("li");li.innerHTML="<span></span><b></b>";li.querySelector("span").textContent=(n+1)+". "+x.name;li.querySelector("b").textContent=x.pkt;ol.append(li)});
       $("sEnde").querySelectorAll(".team").forEach((e,i)=>{e.querySelector("span").textContent=S.namen[i];e.querySelector("b").textContent=S.stand[i];e.classList.toggle("win",S.stand[i]===Math.max(a,c))});
     }
-    $("tvSpieler").textContent=S.spieler.filter(da).length?"Dabei: "+S.spieler.filter(da).map(x=>x.name).join(" · "):"";
+    if(P==="warte")einstellungen();
+    // Ohne Spielleitung auch am Fernseher weiterklicken
+    const w=$("tvWeiter");w.hidden=!(S.ohneLeitung&&!leiterDa()&&(P==="ende"||(P==="bild"&&S.geloest)));
+    w.textContent=P==="ende"?"Neues Spiel":S.i+1>=S.runde.length?"Zum Ergebnis":"Nächstes Bild";
     merken();sende();
   }
   // Mitspieler bekommen die Lösung erst nach dem Auflösen, die vier Begriffe nur, wer gebuzzert hat
   function nachricht(c){
     const b=bild(),chef=c.rolle==="leitung";
     const m={t:"zustand",ton:!!S.ton,phase:S.phase,namen:S.namen,stand:S.stand,wertung:S.wertung,ohne:!leiterDa(),ich:c.pid||null,
-      spieler:S.spieler.filter(x=>da(x)||S.phase!=="warte").map(x=>({id:x.id,name:x.name,team:x.team,pkt:x.pkt,da:da(x)})),rubriken:{}};
+      spieler:S.spieler.map(x=>({id:x.id,name:x.name,team:x.team,pkt:x.pkt,da:da(x),dabei:!!x.dabei})),rubriken:{}};
     for(const x of BILDER)m.rubriken[x.k]=(m.rubriken[x.k]||0)+1;
     if(S.phase==="bild"&&b){const [sp]=raster(),dran=S.buzz&&spieler(S.buzz.id);
       Object.assign(m,{i:S.i,n:S.runde.length,rubrik:b.k,modus:S.modus,art:S.art,punkte:punkte(),sek:Math.ceil(30-S.zeit),laeuft:S.laeuft,geloest:S.geloest,zeitAus:S.geloest&&S.wert===0,gewertet:!!S.sieger,bereit:S.bereit,
@@ -599,23 +621,64 @@ function tv(){
       status("Keine Verbindung zum Vermittlungsdienst – neuer Versuch …");
       setTimeout(()=>{if(p===peer&&p.destroyed)verbinden()},2500)});
   }
+  const neuerName=(name,team)=>{
+    name=String(name||"").trim().slice(0,14);if(!name||S.spieler.length>=8)return null;
+    let n=name,k=2;while(S.spieler.some(x=>x.name===n))n=name+" "+k++;
+    const sp={id:Math.random().toString(36).slice(2,10),name:n,team:team===1?1:0,pkt:0};S.spieler.push(sp);return sp;
+  };
+  // Ein Handy übernimmt einen Namen aus der Liste oder legt einen neuen an
   function beitreten(c,m){
-    const pid=String(m.pid).slice(0,40),name=String(m.name||"").trim().slice(0,14);if(!name)return;
-    let sp=spieler(pid);
-    if(!sp){
-      if(S.spieler.length>=8)S.spieler=S.phase==="warte"?S.spieler.filter(da):S.spieler;
-      if(S.spieler.length>=8)return;
-      sp={id:pid,pkt:0};S.spieler.push(sp);
-    }
-    let n=name,k=2;while(S.spieler.some(x=>x!==sp&&x.name===n))n=name+" "+k++;
-    Object.assign(sp,{name:n,team:m.team===1?1:0});c.pid=pid;merkeSpieler();
+    const handy=String(m.pid).slice(0,40),frei=x=>x&&(x.handy===handy||!da(x));
+    let sp=m.name?neuerName(m.name,m.team):spieler(m.slot);
+    if(!m.name&&!frei(sp))sp=S.spieler.find(x=>x.handy===handy);
+    if(!sp)return;
+    S.spieler.forEach(x=>{if(x.handy===handy)delete x.handy});
+    sp.handy=handy;c.pid=sp.id;if(S.phase!=="warte")sp.dabei=true;merkeSpieler();
   }
+  /* ---- Einstellungen am Fernseher ---- */
+  const tc=Object.assign({wertung:"einzel",art:"kacheln",rubriken:null,anzahl:10,zufall:false,namen:["",""]},lsGet("ad_tvcfg",{}));
+  let tSig="";
+  const tcMerken=()=>{lsSet("ad_tvcfg",tc);einstellungen()};
+  function einstellungen(){
+    const alle=[...new Set(BILDER.map(b=>b.k))];
+    if(!tc.rubriken||!tc.rubriken.some(k=>alle.includes(k)))tc.rubriken=alle.slice();
+    const sig=JSON.stringify([tc,alle,S.spieler.map(x=>[x.id,x.name,x.team,da(x)]),leiterDa()]);if(sig===tSig)return;tSig=sig;
+    const einzel=tc.wertung==="einzel",mix=!tc.zufall&&alle.every(k=>tc.rubriken.includes(k));
+    document.querySelectorAll("[data-tw]").forEach(b=>b.className=b.dataset.tw===tc.wertung?"on":"");
+    document.querySelectorAll("[data-ta]").forEach(b=>b.className=b.dataset.ta===tc.art?"on":"");
+    const knopf=(box,text,an,tu)=>{const b=document.createElement("button");b.textContent=text;b.className=an?"on":"";b.onclick=tu;box.append(b)};
+    const chips=$("tChips");chips.innerHTML="";
+    for(const x of S.spieler){const c=document.createElement("div");c.className="chip"+(da(x)?" da":"");c.append(x.name);
+      if(!einzel)knopf(c,tc.namen[x.team]||"Team "+(x.team+1),false,()=>{x.team=1-x.team;merkeSpieler();zeige()});
+      knopf(c,"✕",false,()=>{S.spieler=S.spieler.filter(y=>y!==x);conns.forEach(k=>{if(k.pid===x.id)k.pid=null});merkeSpieler();zeige()});chips.append(c)}
+    $("tTeams").hidden=einzel;
+    const rb=$("tRubriken");rb.innerHTML="";
+    knopf(rb,"Mix aus allen Bildern",mix,()=>{tc.zufall=false;tc.rubriken=alle.slice();tcMerken()});
+    knopf(rb,"Zufall – 1 je Rubrik",tc.zufall,()=>{tc.zufall=!tc.zufall;tcMerken()});
+    for(const k of alle)knopf(rb,k,!mix&&!tc.zufall&&tc.rubriken.includes(k),()=>{tc.rubriken=mix||tc.zufall?[k]:tc.rubriken.includes(k)?tc.rubriken.filter(y=>y!==k):[...tc.rubriken,k];tc.zufall=false;tcMerken()});
+    const an=$("tAnzahl");an.innerHTML="";an.hidden=tc.zufall;
+    for(const n of [6,10,16])knopf(an,n+" Bilder",tc.anzahl===n,()=>{tc.anzahl=n;tcMerken()});
+    const fehlt=!S.spieler.some(da)&&(einzel||!leiterDa());
+    $("tStart").disabled=!BILDER.length||fehlt;$("tFehlt").textContent=fehlt?"Erst ein Handy verbinden":"";
+  }
+  document.querySelectorAll("[data-tw]").forEach(b=>b.onclick=()=>{tc.wertung=b.dataset.tw;tcMerken()});
+  document.querySelectorAll("[data-ta]").forEach(b=>b.onclick=()=>{tc.art=b.dataset.ta;tcMerken()});
+  const dazu=()=>{if(neuerName($("tName").value,S.spieler.filter(x=>x.team===0).length>S.spieler.filter(x=>x.team===1).length?1:0)){merkeSpieler();$("tName").value="";zeige()}$("tName").focus()};
+  $("tDazu").onclick=dazu;$("tName").onkeydown=e=>{if(e.key==="Enter")dazu()};
+  [0,1].forEach(i=>{const f=$("tn"+i);f.value=tc.namen[i]||"";f.oninput=()=>{tc.namen[i]=f.value;tcMerken()}});
+  $("tStart").onclick=()=>{ton();cmd({c:"start",cfg:tc});zeige()};
+  $("tReset").onclick=()=>{
+    if(!confirm("Komplett neu starten? Punkte, Namen und Auswahl werden gelöscht. Alle Bilder sind danach wieder in der Auswahl."))return;
+    Object.assign(tc,{rubriken:null,anzahl:10,zufall:false,namen:["",""]});$("tn0").value=$("tn1").value="";lsSet("ad_tvcfg",tc);
+    S.spieler=[];conns.forEach(k=>k.pid=null);merkeSpieler();cmd({c:"reset"});tSig="";zeige();
+  };
+  $("tvWeiter").onclick=()=>{cmd(S.phase==="ende"?{c:"neu"}:{c:"weiter",i:S.i});zeige()};
   // Ohne Spielleitung darf das Aufdecken nie stehen bleiben (z. B. nach F5 während jemand antwortet)
   setInterval(()=>{if(S.ohneLeitung&&!leiterDa()&&S.phase==="bild"&&S.bereit&&S.modus==="countdown"&&!S.laeuft&&!S.buzz&&!S.geloest&&(S.zeit>0||S.gesperrt.length)&&S.spieler.some(da)){laufen();zeige()}},2000);
   let speicher="";
   function bereitText(){
     status(!BILDER.length?"Noch keine Bilder vorhanden – bitte in ein paar Minuten neu laden.":
-      (leiterDa()?"● Spielleitung verbunden – bitte am Handy starten":S.spieler.some(da)?"Ohne Spielleitung: an einem Mitspieler-Handy starten":"QR-Code mit dem Handy scannen")+speicher);
+      (leiterDa()?"● Spielleitung verbunden – bitte am Handy starten":S.spieler.some(da)?"Handys verbunden – hier einstellen und starten":"QR-Code mit dem Handy scannen")+speicher);
   }
   setInterval(()=>{for(const c of [...conns]){try{c.send({t:"ping"})}catch(e){}if(Date.now()-c.last>15000){conns.delete(c);try{c.close()}catch(e){}bereitText()}}},3000);
   addEventListener("pagehide",()=>{try{peer&&peer.destroy()}catch(e){}});
@@ -657,11 +720,11 @@ function leitung(){
     startKnopf();
   }
   function startKnopf(){
-    const einzel=cfg.wertung==="einzel",namen=Z.spieler.map(x=>x.name+(einzel?"":" (Team "+(x.team+1)+")"));
+    const einzel=cfg.wertung==="einzel",namen=Z.spieler.filter(x=>x.da).map(x=>x.name+(einzel?"":" (Team "+(x.team+1)+")"));
     document.querySelectorAll("[data-wertung]").forEach(b=>{b.className=b.dataset.wertung===cfg.wertung?"on":"";b.onclick=()=>{cfg.wertung=b.dataset.wertung;startKnopf()}});
     $("lSpieler").textContent=namen.length?"Mit Buzzer dabei: "+namen.join(" · "):"Mitspieler scannen den QR-Code und tippen „Mitspielen (Buzzer)“."+(einzel?"":" Beim Teamspiel geht es auch ohne Buzzer.");
     $("n0").parentElement.hidden=$("n1").parentElement.hidden=einzel;
-    $("bStart").disabled=(!cfg.zufall&&!cfg.rubriken.some(k=>Z.rubriken[k]))||(einzel&&!Z.spieler.length);
+    $("bStart").disabled=(!cfg.zufall&&!cfg.rubriken.some(k=>Z.rubriken[k]))||(einzel&&!namen.length);
   }
   $("bStart").onclick=()=>{cfg.namen=[$("n0").value,$("n1").value];lsSet("ad_cfg",cfg);send("start",{cfg})};
 
@@ -698,7 +761,7 @@ function leitung(){
     if(Z.buzz)$("lBuzzText").textContent=Z.buzz.name+" ist dran – "+(Z.buzz.rest||"Zeit um!");
     $("lTeams").hidden=einzel;const le=$("lEinzel");le.hidden=!einzel;
     if(einzel){const sig=JSON.stringify([Z.spieler,Z.bereit,Z.gewertet,Z.zeitAus,Z.i]);if(le.dataset.sig!==sig){le.dataset.sig=sig;le.innerHTML="";
-      for(const x of Z.spieler){const b=document.createElement("button");b.textContent=x.name+" ("+x.pkt+")";b.disabled=!Z.bereit||Z.gewertet||Z.zeitAus;b.onclick=()=>send("richtig",{id:x.id});le.append(b)}}}
+      for(const x of Z.spieler.filter(x=>x.dabei)){const b=document.createElement("button");b.textContent=x.name+" ("+x.pkt+")";b.disabled=!Z.bereit||Z.gewertet||Z.zeitAus;b.onclick=()=>send("richtig",{id:x.id});le.append(b)}}}
     h.onclick=()=>{if(Z.modus!=="countdown")return send("mehr");sperre=Date.now()+1000;h.disabled=true;send("countdown");setTimeout(zeige,1050)};
     $("lPunkte").textContent=Z.zeitAus?"Zeit abgelaufen – aufgelöst":Z.geloest?"Aufgelöst":"Aktuell "+Z.punkte+" Punkte"+(Z.modus==="countdown"?" · "+Z.sek+" s":"");
     document.querySelectorAll(".tb").forEach(b=>{const t=+b.dataset.team;b.textContent=Z.namen[t]+" ("+Z.stand[t]+")";b.disabled=!Z.bereit||Z.gewertet||Z.zeitAus});
@@ -744,74 +807,59 @@ function leitung(){
   verbinden();
 }
 
-const ergebnis=Z=>Z.wertung==="einzel"?Z.spieler.slice().sort((a,b)=>b.pkt-a.pkt).map((x,i)=>(i+1)+". "+x.name+": "+x.pkt).join(" · "):Z.namen[0]+": "+Z.stand[0]+" · "+Z.namen[1]+": "+Z.stand[1];
+const ergebnis=Z=>Z.wertung==="einzel"?Z.spieler.filter(x=>x.dabei).sort((a,b)=>b.pkt-a.pkt).map((x,i)=>(i+1)+". "+x.name+": "+x.pkt).join(" · "):Z.namen[0]+": "+Z.stand[0]+" · "+Z.namen[1]+": "+Z.stand[1];
 
 /* ================= Mitspieler ================= */
 function mitspieler(){
   $("mit").hidden=false;wachHalten();
-  let code=new URLSearchParams(location.search).get("r")||lsGet("ad_join",""),peer=null,conn=null,last=0,Z=null,gen=0,versuch=0,weiterAb=0,bildNr=-1,sig="";
+  let code=new URLSearchParams(location.search).get("r")||lsGet("ad_join",""),peer=null,conn=null,last=0,Z=null,gen=0,versuch=0;
   let pid=lsGet("ad_pid","");if(!pid){pid=Math.random().toString(36).slice(2,12);lsSet("ad_pid",pid)}
-  let ich=lsGet("ad_ich",{name:"",team:0}),dabei=!!ich.name;
-  const cfg=lsGet("ad_mcfg",{wertung:"einzel",art:"kacheln",rubriken:null,anzahl:10});
+  const ich=Object.assign({slot:null,team:0},lsGet("ad_ich",{}));
+  let aendern=false;
   const send=m=>{if(conn&&conn.open)conn.send(m)};
   const cmd=(c,extra)=>send(Object.assign({t:"cmd",c,i:Z&&Z.i},extra));
-  const hallo=()=>send({t:"hallo",rolle:"spieler",pid:dabei?pid:null,name:ich.name,team:ich.team});
-  $("mfName").value=ich.name;
+  const hallo=extra=>send(Object.assign({t:"hallo",rolle:"spieler",pid,slot:ich.slot,team:ich.team},extra));
   const teamKnoepfe=()=>document.querySelectorAll("[data-mteam]").forEach(b=>{b.className=+b.dataset.mteam===ich.team?"on":"";b.onclick=()=>{ich.team=+b.dataset.mteam;teamKnoepfe()}});
   teamKnoepfe();
-  $("mDabei").onclick=()=>{const n=$("mfName").value.trim();if(!n){$("mfName").focus();return}ich.name=n;lsSet("ad_ich",ich);dabei=true;aendern=false;hallo();zeige()};
-  let aendern=false;
+  $("mDabei").onclick=()=>{const n=$("mfName").value.trim();if(!n){$("mfName").focus();return}aendern=false;$("mfName").value="";hallo({name:n});zeige()};
   $("mAendern").onclick=()=>{aendern=true;zeige()};
   $("buzzer").onclick=()=>cmd("buzz");
-  $("mWeiter").onclick=()=>{weiterAb=Date.now()+1500;cmd("weiter")};
+  $("mWeiter").onclick=()=>cmd("weiter");
   $("mNeu").onclick=()=>cmd("neu");
-  $("mStart").onclick=()=>{lsSet("ad_mcfg",cfg);cmd("start",{cfg:{namen:["",""],rubriken:cfg.rubriken,anzahl:cfg.anzahl,wertung:cfg.wertung,art:cfg.art}})};
-
-  function setup(){
-    const alle=Object.keys(Z.rubriken);
-    if(!cfg.rubriken||!cfg.rubriken.some(k=>Z.rubriken[k]))cfg.rubriken=alle.slice();
-    const mix=alle.every(k=>cfg.rubriken.includes(k));
-    const knopf=(box,text,an,tu)=>{const b=document.createElement("button");b.textContent=text;b.className=an?"on":"";b.onclick=()=>{tu();setup()};box.append(b)};
-    document.querySelectorAll("[data-mw]").forEach(b=>{b.className=b.dataset.mw===cfg.wertung?"on":"";b.onclick=()=>{cfg.wertung=b.dataset.mw;setup()}});
-    document.querySelectorAll("[data-ma]").forEach(b=>{b.className=b.dataset.ma===cfg.art?"on":"";b.onclick=()=>{cfg.art=b.dataset.ma;setup()}});
-    $("mMix").className=mix?"on":"";$("mMix").onclick=()=>{cfg.rubriken=alle.slice();setup()};
-    $("mRubriken").innerHTML="";
-    for(const k of alle)knopf($("mRubriken"),k,!mix&&cfg.rubriken.includes(k),()=>{cfg.rubriken=mix?[k]:cfg.rubriken.includes(k)?cfg.rubriken.filter(x=>x!==k):[...cfg.rubriken,k]});
-    $("mAnzahl").innerHTML="";
-    for(const n of [6,10,16])knopf($("mAnzahl"),n+" Bilder",cfg.anzahl===n,()=>{cfg.anzahl=n});
-  }
   function zeige(){
     const offen=conn&&conn.open;
     $("mStat").textContent=offen?"● verbunden mit Fernseher "+code:code?"○ verbinde mit "+code+" …":"○ nicht verbunden";
     $("mCode").hidden=!!offen;
-    const ichDa=offen&&Z&&Z.spieler.find(x=>x.id===pid);
+    const ichDa=offen&&Z&&Z.spieler.find(x=>x.id===Z.ich);
+    if(ichDa&&ich.slot!==ichDa.id){ich.slot=ichDa.id;lsSet("ad_ich",ich)}
     $("mName").hidden=!(offen&&Z&&(!ichDa||aendern));
     if(Z&&Z.phase!=="warte")aendern=false;
+    if(offen&&Z&&(!ichDa||aendern)){const box=$("mWahl"),s=JSON.stringify(Z.spieler.map(x=>[x.id,x.name,x.da]));
+      if(box.dataset.sig!==s){box.dataset.sig=s;box.innerHTML="";for(const x of Z.spieler){const b=document.createElement("button");b.textContent=x.name;b.disabled=x.da&&x.id!==Z.ich;b.style.minHeight="64px";
+        b.onclick=()=>{aendern=false;ich.slot=x.id;lsSet("ad_ich",ich);hallo();zeige()};box.append(b)}}}
     const P=ichDa&&!aendern?Z.phase:"";
     $("mWarte").hidden=!(P==="warte"||P==="intro");$("mSpiel").hidden=P!=="bild";$("mEnde").hidden=P!=="ende";
     if(P==="warte"||P==="intro"){
-      $("mListe").textContent=P==="intro"?"Gleich geht es los …":"Dabei: "+Z.spieler.map(x=>x.name).join(" · ");
-      $("mLeitung").hidden=!(P==="warte"&&!Z.ohne);$("mSetup").hidden=!(P==="warte"&&Z.ohne);
-      if(P==="warte"&&Z.ohne){const s=JSON.stringify(Z.rubriken);if(s!==sig){sig=s;setup()}}
+      $("mListe").textContent=P==="intro"?"Gleich geht es los …":"Du bist "+ichDa.name+" · Dabei: "+Z.spieler.filter(x=>x.da).map(x=>x.name).join(" · ");
+      $("mLeitung").textContent=Z.ohne?"Eingestellt und gestartet wird am Fernseher.":"Die Spielleitung startet das Spiel.";
     }
     if(P==="ende"){$("mErgebnis").textContent=ergebnis(Z);$("mNeu").hidden=!Z.ohne}
     if(P!=="bild")return;
-    const schl=Z.wertung==="einzel"?pid:"t"+ichDa.team,zu=Z.gesperrt.includes(schl),bz=Z.buzz;
+    const schl=Z.wertung==="einzel"?ichDa.id:"t"+ichDa.team,zu=Z.gesperrt.includes(schl),bz=Z.buzz;
     $("mInfo").textContent=ichDa.name+" · "+(Z.wertung==="einzel"?ichDa.pkt:Z.namen[ichDa.team]+": "+Z.stand[ichDa.team])+" Punkte · Bild "+(Z.i+1)+" von "+Z.n+" · "+Z.rubrik;
     const b=$("buzzer");b.hidden=Z.geloest||!!bz||zu;b.disabled=!Z.bereit;
     const o=$("optionen"),os=Z.optionen&&bz&&bz.rest>0?Z.i+":"+Z.optionen.join("|"):"";
     if(o.dataset.sig!==os){o.dataset.sig=os;o.innerHTML="";if(os)for(const v of Z.optionen){const k=document.createElement("button");k.textContent=v;k.onclick=()=>{o.querySelectorAll("button").forEach(x=>x.disabled=true);cmd("antwort",{v})};o.append(k)}}
     let t="";
-    if(Z.geloest){const g=Z.sieger,meins=g&&(g.id===pid||(g.team===ichDa.team&&Z.wertung!=="einzel"));t=Z.name+" – "+(g?(meins?"richtig! +"+g.p:"+"+g.p+" für "+g.text):Z.grund||"keine Punkte")}
-    else if(bz&&bz.id===pid)t=bz.wahl?"Was ist das? Noch "+bz.rest+" s":"Du bist dran! Sag die Antwort laut. "+(bz.rest||"")
+    if(Z.geloest){const g=Z.sieger,meins=g&&(g.id===ichDa.id||(g.team===ichDa.team&&Z.wertung!=="einzel"));t=Z.name+" – "+(g?(meins?"richtig! +"+g.p:"+"+g.p+" für "+g.text):Z.grund||"keine Punkte")}
+    else if(bz&&bz.id===ichDa.id)t=bz.wahl?"Was ist das? Noch "+bz.rest+" s":"Du bist dran! Sag die Antwort laut. "+(bz.rest||"")
     else if(bz)t=bz.name+" antwortet …";
     else if(zu)t="Leider falsch – beim nächsten Bild wieder.";
     $("mText").textContent=t;
     const w=$("mWeiter");w.hidden=!(Z.geloest&&Z.ohne);w.textContent=Z.i+1>=Z.n?"Zum Ergebnis":"Nächstes Bild";
-    if(Z.i!==bildNr){bildNr=Z.i;weiterAb=0}
   }
   function verbinden(){
-    const g=++gen;conn=null;Z=null;sig="";versuch=Date.now();
+    const g=++gen;conn=null;Z=null;versuch=Date.now();
     if(peer){try{peer.destroy()}catch(e){}peer=null}
     zeige();if(!/^\d{4}$/.test(code))return;
     const p=peer=new Peer(PEEROPT);
