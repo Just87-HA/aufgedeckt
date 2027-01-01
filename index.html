@@ -34,8 +34,7 @@ a{color:#ffd23f}
 #sBild .beam{animation:beam 4s ease-in-out infinite alternate}
 @keyframes beam{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
 .kopf{position:absolute;left:0;right:0;top:20px;text-align:center}
-.kopf small{display:block;font-size:18px;color:#c6cbf0}
-.kopf h1{margin:4px 0 0;font-family:M9,system-ui,sans-serif;font-size:50px;text-shadow:0 4px 12px rgba(0,0,0,.7)}
+.kopf small{display:block;font-size:30px;font-weight:800;margin-top:12px;color:#c6cbf0}
 .team{position:absolute;top:150px;width:171px;background:rgba(10,14,44,.75);box-shadow:0 8px 20px rgba(0,0,0,.45);border-radius:16px;padding:12px;text-align:center;border:2px solid;overflow-wrap:anywhere}
 .team span{display:block;font-size:20px}.team b{display:block;font-size:34px}
 .t0{border-color:#ff8a5c}.t1{border-color:#5cc8ff}
@@ -185,7 +184,7 @@ input{min-height:52px;width:100%;border-radius:12px;border:2px solid #7f89d6;bac
       <div class="floor"></div>
       <div class="beam" style="left:-20px;--c:92,200,255"></div>
       <div class="beam" style="right:-20px;--c:255,138,92;animation-duration:5s"></div>
-      <div class="kopf"><small id="nr"></small><h1 id="rubrik"></h1></div>
+      <div class="kopf"><small id="nr"></small></div>
       <div class="team t0" id="tvT0"><span></span><b>0</b></div>
       <div class="team t1" id="tvT1"><span></span><b>0</b></div>
       <div id="rahmen">
@@ -552,7 +551,7 @@ function tv(){
     $("bRaum").hidden=P==="warte";if(P==="warte")$("raumInfo").hidden=true;
     const b=bild(),p=fortschritt();
     if(P==="bild"&&b){
-      $("nr").textContent="Aufgedeckt! · Bild "+(S.i+1)+" von "+S.runde.length;$("rubrik").textContent=b.k;
+      $("nr").textContent="Aufgedeckt! · Bild "+(S.i+1)+" von "+S.runde.length;
       const einzel=S.wertung==="einzel",dran=S.buzz&&spieler(S.buzz.id);
       $("tvListe").innerHTML="";
       if(einzel)S.spieler.filter(x=>x.dabei).slice(0,8).forEach((x,n)=>{const e=document.createElement("div");e.className="sp"+(dran===x?" dran":"")+(S.gesperrt.includes(x.id)?" zu":"")+(S.sieger&&S.sieger.id===x.id?" win":"");
@@ -767,7 +766,7 @@ function leitung(){
     if(P==="warte"){const k=JSON.stringify(Z.rubriken);if(k!==letzte){letzte=k;setup()}else startKnopf()}
     if(P==="ende")$("lErgebnis").textContent=ergebnis(Z);
     if(P!=="bild")return;
-    $("lInfo").textContent="Lösung (nur du siehst sie) · Bild "+(Z.i+1)+" von "+Z.n+" · "+Z.rubrik;
+    $("lInfo").textContent="Lösung (nur du siehst sie) · Bild "+(Z.i+1)+" von "+Z.n;
     $("lName").textContent=Z.name;
     document.querySelectorAll("[data-modus]").forEach(b=>{b.className=b.dataset.modus===Z.modus?"on":"";b.disabled=!Z.wahlOffen});
     document.querySelectorAll("[data-art]").forEach(b=>{b.className=b.dataset.art===Z.art?"on":"";b.disabled=!Z.wahlOffen});
@@ -872,7 +871,7 @@ function mitspieler(){
     if(P==="ende"){$("mErgebnis").textContent=ergebnis(Z);$("mNeu").hidden=!Z.ohne}
     if(P!=="bild")return;
     const schl=Z.wertung==="einzel"?ichDa.id:"t"+ichDa.team,zu=Z.gesperrt.includes(schl),bz=Z.buzz;
-    $("mInfo").textContent=ichDa.name+" · "+(Z.wertung==="einzel"?ichDa.pkt:Z.namen[ichDa.team]+": "+Z.stand[ichDa.team])+" Punkte · Bild "+(Z.i+1)+" von "+Z.n+" · "+Z.rubrik;
+    $("mInfo").textContent=ichDa.name+" · "+(Z.wertung==="einzel"?ichDa.pkt:Z.namen[ichDa.team]+": "+Z.stand[ichDa.team])+" Punkte · Bild "+(Z.i+1)+" von "+Z.n;
     const b=$("buzzer");b.hidden=Z.geloest||!!bz||zu;b.disabled=!Z.bereit;
     const o=$("optionen"),os=Z.optionen&&bz&&bz.rest>0?Z.i+":"+Z.optionen.join("|"):"";
     if(o.dataset.sig!==os){o.dataset.sig=os;o.innerHTML="";if(os)for(const v of Z.optionen){const k=document.createElement("button");k.textContent=v;k.onclick=()=>{o.querySelectorAll("button").forEach(x=>x.disabled=true);cmd("antwort",{v})};o.append(k)}}

@@ -1,5 +1,5 @@
 // Seite: erst Netz, sonst Speicher. Bilder und Schrift: erst Speicher.
-const CACHE="aufgedeckt-v1";
+const CACHE="aufgedeckt-v2";
 const FILES=["./","index.html","peerjs.min.js","qrcode.js","fonts/montserrat900.woff2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("aufgedeckt-")&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
